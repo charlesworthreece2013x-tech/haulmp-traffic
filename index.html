@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HaulMP Traffic, Busy Times and Player Count – Server Stats</title>
+<meta name="description" content="HaulMP traffic and player stats: how many drivers are online, the busiest hours, the busiest cities, the servers, and Christmas on HaulMP. Snapshot data from the official HaulMP stats page.">
+<link rel="canonical" href="https://charlesworthreece2013x-tech.github.io/haulmp-traffic/">
+<meta property="og:title" content="HaulMP Traffic, Busy Times and Player Count">
+<meta property="og:description" content="Player counts, busiest hours and busiest cities on HaulMP, the ETS2 multiplayer mod.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg:#0a0e14; --bg2:#0f151d; --card:#141b26; --line:#243040;
+    --text:#e8eef5; --muted:#93a1b3; --accent:#e8a33d; --accent2:#ffcf7a;
+    --red:#d64545; --green:#3fb950;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  #snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+  .ribbon { background:linear-gradient(90deg,#8f1d1d,#b32626 40%,#1c6b3a 60%,#22854a); color:#fff; text-align:center; font-size:.88rem; padding:7px 14px; position:relative; z-index:6; }
+  .ribbon b { color:#ffe08a; }
+  nav { position:sticky; top:0; z-index:6; background:rgba(10,14,20,.88); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .nav-in { max-width:1040px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+  .brand { font-weight:800; color:var(--accent); text-decoration:none; letter-spacing:.2px; }
+  .brand span { color:var(--text); font-weight:600; }
+  nav a.link { color:var(--muted); text-decoration:none; font-size:.9rem; }
+  nav a.link:hover { color:var(--text); }
+  main { max-width:1040px; margin:0 auto; padding:0 20px 60px; position:relative; z-index:2; }
+  .hero { padding:56px 0 30px; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .badge { font-size:.78rem; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); background:var(--bg2); }
+  .badge.red { border-color:#6b2323; color:#ffb3b3; }
+  .badge.green { border-color:#1f5a33; color:#9be3ad; }
+  h1 { font-size:clamp(2rem,4.5vw,3rem); line-height:1.12; margin:0 0 12px; font-weight:800; letter-spacing:-.5px; }
+  h1 em { font-style:normal; color:var(--accent); }
+  .lead { color:var(--muted); font-size:1.08rem; max-width:640px; margin:0 0 8px; }
+  .hero-note { color:var(--muted); font-size:.85rem; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:22px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card .num { font-size:1.7rem; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .card .lbl { font-size:.84rem; color:var(--muted); }
+  section { margin-top:44px; }
+  h2 { font-size:1.45rem; margin:0 0 6px; letter-spacing:-.2px; }
+  .sub { color:var(--muted); margin:0 0 14px; font-size:.95rem; }
+  h3 { font-size:1.02rem; margin:16px 0 4px; }
+  p, li { color:#c6d0dc; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .panel h4 { margin:0 0 4px; font-size:1rem; }
+  .panel p { margin:0; font-size:.9rem; color:var(--muted); }
+  .bar { height:8px; background:#0c121a; border-radius:999px; overflow:hidden; margin:8px 0 4px; border:1px solid var(--line); }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+  .bar.red > i { background:linear-gradient(90deg,var(--red),#f08080); }
+  .bar.green > i { background:linear-gradient(90deg,var(--green),#7ee08f); }
+  .chart { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; margin:6px 0; font-size:.95rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:.85rem; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .mini { display:inline-block; height:6px; border-radius:999px; background:var(--accent); vertical-align:middle; margin-right:6px; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:8px 0; }
+  details summary { cursor:pointer; font-weight:600; }
+  details p { margin:8px 0 0; color:var(--muted); }
+  .xmas { border:1px solid #5a2a2a; border-radius:14px; padding:22px 20px; background:linear-gradient(160deg,#1a1013,#0f151d 55%,#0f1a12); position:relative; overflow:hidden; }
+  .xmas h2 { color:#ffd27a; }
+  .xmas .panel { background:rgba(20,27,38,.75); border-color:#3a2a2a; }
+  .xmas .tagname { font-size:.75rem; color:#ffb3b3; text-transform:uppercase; letter-spacing:.8px; }
+  .note { color:var(--muted); font-size:.84rem; }
+  a { color:var(--accent); }
+  .btn { display:inline-block; margin-top:6px; padding:9px 16px; border-radius:8px; background:var(--accent); color:#141414; font-weight:700; text-decoration:none; font-size:.9rem; }
+  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  footer { margin-top:52px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="ribbon">🎄 <b>Christmas on HaulMP is live</b> — Winterland event, Christmas Island, snow on the map and holiday paint jobs. <a href="#christmas" style="color:#ffe08a">See what is on</a></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="/">HaulMP <span>Traffic</span></a>
+    <a class="link" href="#now">Right now</a>
+    <a class="link" href="#servers">Servers</a>
+    <a class="link" href="#hours">Busy hours</a>
+    <a class="link" href="#cities">Busiest cities</a>
+    <a class="link" href="#christmas">Christmas</a>
+    <a class="link" href="#faq">Questions</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <div class="badges">
+      <span class="badge green">Open beta</span>
+      <span class="badge">Fan-made guide</span>
+      <span class="badge red">🎄 Christmas edition</span>
+      <span class="badge">Data snapshot: 19 Dec 2026</span>
+    </div>
+    <h1>HaulMP traffic:<br><em>how many players</em> are on the road</h1>
+    <p class="lead">Player counts, busiest hours, busiest cities and server details for HaulMP, the free Euro Truck Simulator 2 multiplayer mod. Figures come from the official stats page and are a snapshot, not live data.</p>
+    <p class="hero-note">Official live numbers: <a href="https://stats.haulmp.com/">stats.haulmp.com</a></p>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="num">1,974</div><div class="lbl">drivers online at the snapshot</div></div>
+    <div class="card"><div class="num">2,843</div><div class="lbl">24-hour peak (18 Dec, 19:43)</div></div>
+    <div class="card"><div class="num">1,451</div><div class="lbl">24-hour average online</div></div>
+    <div class="card"><div class="num">3,219</div><div class="lbl">all-time record (16 Nov 2026)</div></div>
+  </div>
+
+  <section id="now">
+    <h2>Right now</h2>
+    <p class="sub">What drivers were doing at the snapshot on Saturday 19 December 2026.</p>
+    <div class="cards">
+      <div class="card"><div class="num">939</div><div class="lbl">driving on the road</div></div>
+      <div class="card"><div class="num">1,029</div><div class="lbl">parked</div></div>
+      <div class="card"><div class="num">75 km/h</div><div class="lbl">average speed of moving trucks</div></div>
+      <div class="card"><div class="num">23</div><div class="lbl">convoys rolling (biggest: 6 trucks)</div></div>
+      <div class="card"><div class="num">729</div><div class="lbl">companies on the road</div></div>
+      <div class="card"><div class="num">45 ms</div><div class="lbl">median ping</div></div>
+      <div class="card"><div class="num">98,094</div><div class="lbl">registered drivers</div></div>
+      <div class="card"><div class="num">3,713</div><div class="lbl">road events (accidents, roadworks, police)</div></div>
+    </div>
+    <p class="note">HaulMP does not kick idle players yet, so the online count includes parked drivers. At the snapshot, 939 of 1,974 drivers were on the road.</p>
+  </section>
+
+  <section id="servers">
+    <h2>The HaulMP servers</h2>
+    <p class="sub">Each server has its own player limit and its own traffic.</p>
+    <div class="grid3">
+      <div class="panel">
+        <h4>Europe 1</h4>
+        <div class="bar"><i style="width:40%"></i></div>
+        <p>1,613 of 4,000 places used. The main server. Most players drive here.</p>
+      </div>
+      <div class="panel">
+        <h4>Traffic 1 (AI traffic)</h4>
+        <div class="bar green"><i style="width:33%"></i></div>
+        <p>263 of 800 places used. Every driver shares the same AI traffic. The server had 3,713 road events at the snapshot.</p>
+      </div>
+      <div class="panel">
+        <h4>Events</h4>
+        <div class="bar red"><i style="width:7%"></i></div>
+        <p>98 of 1,500 places used. A server for organised convoys and events.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="hours">
+    <h2>When is HaulMP busiest?</h2>
+    <p class="sub">HaulMP is quietest at night and busiest in the evening. In the last 24 hours the count was lowest at about 04:00 and climbed all day. The busiest time was 19:00–20:00 on Friday evening, with 2,843 drivers online at 19:43.</p>
+    <div class="chart">
+      <svg id="chart" viewBox="0 0 840 300" width="100%" role="img" aria-label="Line chart: HaulMP players online per hour from Friday 13:00 to Saturday 13:00"></svg>
+    </div>
+    <p class="note">Players online per hour, all HaulMP servers. Times as shown on the stats page. The count includes parked players.</p>
+    <table>
+      <thead><tr><th>Hour</th><th style="text-align:right">Players</th><th>Hour</th><th style="text-align:right">Players</th></tr></thead>
+      <tbody id="hourly"></tbody>
+    </table>
+  </section>
+
+  <section id="cities">
+    <h2>Busiest cities on HaulMP</h2>
+    <p class="sub">At the snapshot, nearly all trucks were in Germany and central Europe. These were the busiest places, with the number of trucks counted in the last minute:</p>
+    <table>
+      <thead><tr><th>#</th><th>City</th><th style="text-align:right">Trucks</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Nuremberg, Germany</td><td class="num">143</td></tr>
+        <tr><td>2</td><td>Frankfurt am Main, Germany</td><td class="num">113</td></tr>
+        <tr><td>3</td><td>Prague, Czech Republic</td><td class="num">112</td></tr>
+        <tr><td>4</td><td>Munich, Germany</td><td class="num">104</td></tr>
+        <tr><td>5</td><td>Hamburg, Germany</td><td class="num">41</td></tr>
+        <tr><td>6</td><td>Berlin, Germany</td><td class="num">29</td></tr>
+        <tr><td>7</td><td>Klagenfurt am Wörthersee, Austria</td><td class="num">25</td></tr>
+        <tr><td>8</td><td>Paris, France</td><td class="num">21</td></tr>
+        <tr><td>9</td><td>Cologne, Germany</td><td class="num">21</td></tr>
+        <tr><td>10</td><td>Winsen, Germany</td><td class="num">19</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="companies">
+    <h2>Top companies on the road</h2>
+    <p class="sub">Virtual trucking companies with the most trucks counted in the last minute at the snapshot.</p>
+    <table>
+      <thead><tr><th>#</th><th>Company</th><th style="text-align:right">Trucks</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>X-TeaM</td><td class="num">22</td></tr>
+        <tr><td>2</td><td>CloudSpur Transports</td><td class="num">21</td></tr>
+        <tr><td>3</td><td>T.I.R. Italy</td><td class="num">19</td></tr>
+        <tr><td>4</td><td>T-LOG Legendes</td><td class="num">18</td></tr>
+        <tr><td>5</td><td>Heavy Equipment Logistics Professionals</td><td class="num">17</td></tr>
+      </tbody>
+    </table>
+    <p class="note">In the 30 days before the snapshot, 10,221 companies with 33,297 drivers drove 423.8 million km.</p>
+  </section>
+
+  <section id="christmas">
+    <div class="xmas">
+      <div class="tagname">🎄 Winter on HaulMP</div>
+      <h2>Christmas on HaulMP</h2>
+      <p class="sub">The winter update brings snow, a Christmas island and a holiday event to the roads. Many players drive the snowy map in December, so the traffic looks different too.</p>
+      <div class="grid3">
+        <div class="panel">
+          <h4>Tokens of Winterland</h4>
+          <p>The World of Trucks event works on HaulMP. Take an event job, drive through the portal to Winterland, and deliver. Other drivers see the event trailers.</p>
+        </div>
+        <div class="panel">
+          <h4>Christmas Island</h4>
+          <p>A snowy island under the northern lights. HaulMP loads Christmas cargo for it, and jobs to the island go through the portals. The live map shows the island and the drivers there.</p>
+        </div>
+        <div class="panel">
+          <h4>Snow, lights and paint jobs</h4>
+          <p>The winter map adds snow on roads and roofs, Christmas lights on motorway signs, decorated towns and ferries. New paint jobs include Let It Snow and The Grinch.</p>
+        </div>
+        <div class="panel">
+          <h4>The Present Hunt</h4>
+          <p>A Christmas event from the HaulMP team, announced on the forum in December.</p>
+        </div>
+        <div class="panel">
+          <h4>Coaches in winter</h4>
+          <p>Coach trips can call at Christmas Island too, so passenger drivers get a festive route as well.</p>
+        </div>
+        <div class="panel">
+          <h4>How to join</h4>
+          <p>Update ETS2 and the HaulMP launcher, then pick a server. You need your own copy of ETS2 on Steam.</p>
+          <a class="btn" href="https://haulmp.com/">Visit the official site</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Questions</h2>
+    <details open>
+      <summary>Does HaulMP have AI traffic?</summary>
+      <p>Yes. The Traffic 1 server shares the same AI traffic between all drivers. It has a limit of 800 drivers and 263 were online at the snapshot.</p>
+    </details>
+    <details>
+      <summary>How many players are on HaulMP?</summary>
+      <p>98,094 drivers have registered since HaulMP opened. Around 2,000 are usually online together at peak evening hours, and the all-time record is 3,219 drivers on 16 November 2026.</p>
+    </details>
+    <details>
+      <summary>When is the best time to drive on HaulMP?</summary>
+      <p>For the most company, drive in the evening, around 18:00 to 21:00. For quiet roads, drive in the early morning, around 03:00 to 06:00.</p>
+    </details>
+    <details>
+      <summary>How many players can be on HaulMP at once?</summary>
+      <p>Europe 1 holds 4,000 drivers, Traffic 1 holds 800, and the Events server holds 1,500.</p>
+    </details>
+    <details>
+      <summary>Does HaulMP support coaches?</summary>
+      <p>Yes. HaulMP supports the ETS2 Coaches DLC and its own Autocar app for passenger trips. Coach trips can call at Christmas Island.</p>
+    </details>
+    <details>
+      <summary>Is this the official HaulMP site?</summary>
+      <p>No. This is a fan-made page. The official stats are at stats.haulmp.com, and the game is at haulmp.com.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p><strong>Community project.</strong> This is a fan-made HaulMP traffic guide and is not affiliated with or endorsed by HaulMP or SCS Software. Data snapshot: 19 December 2026, from the official <a href="https://stats.haulmp.com/">HaulMP server stats</a>. Visit <a href="https://haulmp.com/">haulmp.com</a> for the game and <a href="https://map.haulmp.com/">map.haulmp.com</a> for the live map.</p>
+  </footer>
+</main>
+
+<script>
+// ---- hourly table + chart ----
+const hours = [
+  ["Fri 13:00",1570],["Fri 14:00",1817],["Fri 15:00",1976],["Fri 16:00",2108],
+  ["Fri 17:00",2330],["Fri 18:00",2541],["Fri 19:00",2759],["Fri 20:00",2791],
+  ["Fri 21:00",2562],["Fri 22:00",2028],["Fri 23:00",1404],["Sat 00:00",963],
+  ["Sat 01:00",649],["Sat 02:00",445],["Sat 03:00",360],["Sat 04:00",356],
+  ["Sat 05:00",364],["Sat 06:00",440],["Sat 07:00",586],["Sat 08:00",759],
+  ["Sat 09:00",1042],["Sat 10:00",1383],["Sat 11:00",1602],["Sat 12:00",1853],
+  ["Sat 13:00",1967]
+];
+const tbody = document.getElementById("hourly");
+for (let i = 0; i < hours.length; i += 2) {
+  const a = hours[i], b = hours[i + 1];
+  const tr = document.createElement("tr");
+  tr.innerHTML = "<td>" + a[0] + "</td><td class='num'>" + a[1].toLocaleString() + "</td>" +
+    (b ? "<td>" + b[0] + "</td><td class='num'>" + b[1].toLocaleString() + "</td>" : "<td></td><td></td>");
+  tbody.appendChild(tr);
+}
+const svg = document.getElementById("chart");
+const W = 840, H = 300, L = 52, R = 16, T = 18, B = 44, max = 3000, min = 0;
+const x = i => L + (W - L - R) * i / (hours.length - 1);
+const y = v => T + (H - T - B) * (1 - (v - min) / (max - min));
+const ns = "http://www.w3.org/2000/svg";
+function el(name, attrs, text) {
+  const e = document.createElementNS(ns, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+for (let v = 0; v <= max; v += 500) {
+  el("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:"#243040", "stroke-width":1});
+  el("text", {x:L-8, y:y(v)+4, fill:"#93a1b3", "font-size":12, "text-anchor":"end"}, v.toLocaleString());
+}
+hours.forEach((h, i) => {
+  if (i % 3 === 0) el("text", {x:x(i), y:H-B+20, fill:"#93a1b3", "font-size":11, "text-anchor":"middle"}, h[0]);
+});
+const pts = hours.map((h, i) => x(i).toFixed(1) + "," + y(h[1]).toFixed(1)).join(" ");
+el("polygon", {points: L + "," + y(0) + " " + pts + " " + x(hours.length-1) + "," + y(0), fill:"#e8a33d", "fill-opacity":0.12});
+el("polyline", {points: pts, fill:"none", stroke:"#e8a33d", "stroke-width":2.5, "stroke-linejoin":"round"});
+const peakIdx = hours.reduce((b, h, i) => h[1] > hours[b][1] ? i : b, 0);
+el("circle", {cx:x(peakIdx), cy:y(hours[peakIdx][1]), r:4, fill:"#e8a33d"});
+el("text", {x:x(peakIdx)-6, y:y(hours[peakIdx][1])-10, fill:"#e8eef5", "font-size":12, "text-anchor":"end"}, "Highest hour: " + hours[peakIdx][1].toLocaleString());
+
+// ---- light snow ----
+const canvas = document.getElementById("snow"), ctx = canvas.getContext("2d");
+let flakes = [];
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+function reset(f, top) {
+  f.x = Math.random() * canvas.width;
+  f.y = top ? -10 : Math.random() * canvas.height;
+  f.r = 1 + Math.random() * 2.2;
+  f.s = 0.4 + Math.random() * 1.1;
+  f.d = Math.random() * 2 * Math.PI;
+  f.o = 0.35 + Math.random() * 0.5;
+}
+function init() {
+  resize();
+  flakes = Array.from({length: 70}, () => { const f = {}; reset(f, false); return f; });
+}
+function tick() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const f of flakes) {
+    f.y += f.s;
+    f.x += Math.sin(f.d) * 0.4;
+    f.d += 0.01;
+    if (f.y > canvas.height + 10) reset(f, true);
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255," + f.o + ")";
+    ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+window.addEventListener("resize", resize);
+init();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

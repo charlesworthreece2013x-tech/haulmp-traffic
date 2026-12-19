@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://charlesworthreece2013x-tech.github.io/haulmp-traffic/sitemap.xml
