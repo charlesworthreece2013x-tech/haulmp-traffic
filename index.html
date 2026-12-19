@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HaulMP Traffic – Live Player Count, Servers, Busy Cities and Hours</title>
+<meta name="description" content="Live HaulMP traffic and player stats: drivers online now, servers, busiest hours, busiest cities, top companies, updates and Christmas on HaulMP. Live data from the public HaulMP stats feed, with a saved snapshot as fallback.">
+<link rel="canonical" href="https://charlesworthreece2013x-tech.github.io/haulmp-traffic/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101418'/%3E%3Cpath d='M6 22V10h4l6 8V10h4v12h-4l-6-8v8z' fill='%231689e8'/%3E%3Ccircle cx='25' cy='9' r='4' fill='%23e0524b'/%3E%3C/svg%3E">
+<meta property="og:title" content="HaulMP Traffic – Live Player Count and Busy Hours">
+<meta property="og:description" content="Live drivers online, server counts, busiest cities and top companies on HaulMP, the ETS2 multiplayer mod.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://charlesworthreece2013x-tech.github.io/haulmp-traffic/assets/hero-1.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#101418; --bg2:#151b21; --card:#161d24; --card2:#1b242d; --line:#303942;
+    --text:#edf1f5; --muted:#abb6c2; --blue:#1689e8; --link:#80b9e9; --button:#126fca;
+    --red:#e0524b; --green:#3fb950; --gold:#f2c14e;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Barlow","Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.55; -webkit-font-smoothing:antialiased; }
+  #snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:6; }
+  .ribbon { background:linear-gradient(90deg,#8f1d1d,#b32626 40%,#1c6b3a 60%,#22854a); color:#fff; text-align:center; font-size:.85rem; padding:6px 14px; position:relative; z-index:8; }
+  .ribbon b { color:#ffe08a; }
+  .ribbon a { color:#ffe08a; }
+  .lights { height:30px; background:#0b0f13; border-bottom:1px solid var(--line); position:relative; overflow:hidden; z-index:8; }
+  .lights .wire { position:absolute; left:-2%; right:-2%; top:12px; height:20px; border-top:2px solid #39404a; border-radius:50%; opacity:.6; }
+  .lights i { position:absolute; top:12px; width:9px; height:13px; margin-left:-4px; border-radius:45% 45% 55% 55%; background:var(--c); box-shadow:0 0 7px var(--c),0 0 14px var(--c); animation:flick 2.2s ease-in-out infinite; animation-delay:var(--d); }
+  .lights i::before { content:""; position:absolute; top:-3px; left:1px; width:7px; height:4px; background:#39404a; border-radius:2px; }
+  @keyframes flick { 0%,100%{opacity:1} 45%{opacity:.72} 60%{opacity:1} 75%{opacity:.58} }
+  nav { position:sticky; top:0; z-index:8; background:rgba(16,20,24,.9); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .nav-in { max-width:1100px; margin:0 auto; padding:11px 20px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+  .brand { font-weight:800; color:var(--text); text-decoration:none; font-size:1.05rem; display:flex; align-items:center; gap:8px; letter-spacing:.2px; }
+  .brand small { color:var(--blue); font-weight:700; text-transform:uppercase; letter-spacing:1.6px; font-size:.62rem; margin-top:2px; }
+  nav a.link { color:var(--muted); text-decoration:none; font-size:.9rem; font-weight:500; }
+  nav a.link:hover { color:var(--text); }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 20px; position:relative; z-index:2; }
+  .hero { position:relative; border-bottom:1px solid var(--line); overflow:hidden; }
+  .hero-bg { position:absolute; inset:0; background:url("assets/hero-1.webp") center/cover no-repeat; opacity:.45; }
+  .hero-fade { position:absolute; inset:0; background:linear-gradient(90deg,var(--bg) 0%,rgba(16,20,24,.92) 42%,rgba(16,20,24,.45) 100%); }
+  .hero-in { position:relative; max-width:1100px; margin:0 auto; padding:46px 20px 40px; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .badge { font-size:.75rem; font-weight:600; padding:3px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); background:rgba(21,27,33,.8); text-transform:uppercase; letter-spacing:.7px; }
+  .badge.live { color:#8fe3a4; border-color:#235a36; }
+  .badge.live::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#3fb950; margin-right:6px; animation:pulse 1.6s infinite; }
+  .badge.off { color:#ffc46b; border-color:#6b4c1f; }
+  @keyframes pulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.45; transform:scale(.8)} }
+  h1 { font-size:clamp(2.1rem,5vw,3.4rem); line-height:1.06; margin:0 0 10px; font-weight:800; letter-spacing:-1px; }
+  h1 em { font-style:normal; color:var(--blue); }
+  .lead { color:var(--muted); font-size:1.06rem; max-width:620px; margin:0 0 6px; }
+  .hero-live { display:flex; align-items:flex-end; gap:14px; margin:18px 0 4px; flex-wrap:wrap; }
+  .hero-live .big { font-size:clamp(2.6rem,6vw,4rem); font-weight:800; color:var(--blue); line-height:1; font-variant-numeric:tabular-nums; }
+  .hero-live .cap { color:var(--muted); font-size:.95rem; padding-bottom:6px; }
+  .stamp { color:var(--muted); font-size:.84rem; margin-top:6px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:11px; margin:18px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:13px 15px; }
+  .card .num { font-size:1.55rem; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .card .num.blue { color:var(--blue); }
+  .card .lbl { font-size:.8rem; color:var(--muted); }
+  section { margin-top:42px; }
+  .sec-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  h2 { font-size:1.4rem; margin:0 0 4px; font-weight:700; letter-spacing:-.2px; }
+  .sub { color:var(--muted); margin:0 0 14px; font-size:.93rem; }
+  h3 { font-size:1.02rem; margin:18px 0 4px; font-weight:600; }
+  p, li { color:#c9d3dd; }
+  a { color:var(--link); }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:11px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:11px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:15px 17px; }
+  .panel h4 { margin:0 0 3px; font-size:1rem; font-weight:600; }
+  .panel p { margin:0; font-size:.9rem; color:var(--muted); }
+  .panel .stat { font-size:1.5rem; font-weight:800; color:var(--blue); font-variant-numeric:tabular-nums; }
+  .bar { height:7px; background:#0c1116; border-radius:999px; overflow:hidden; margin:8px 0 4px; border:1px solid var(--line); }
+  .bar > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--blue),#5fb6ff); }
+  .bar.green > i { background:linear-gradient(90deg,#2ea043,#7ee08f); }
+  .bar.gold > i { background:linear-gradient(90deg,#c9972e,#ffd77a); }
+  .chart { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 12px 6px; overflow-x:auto; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; padding:2px 6px 8px; font-size:.85rem; color:var(--muted); font-weight:500; }
+  .legend i { display:inline-block; width:12px; height:3px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+  table { width:100%; border-collapse:collapse; margin:4px 0; font-size:.93rem; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.6px; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .citybar { display:inline-block; width:90px; height:7px; border-radius:999px; background:var(--blue); vertical-align:middle; opacity:.75; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:.86rem; color:#c9d3dd; }
+  .chip b { color:var(--blue); margin-left:6px; }
+  .co { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .co:last-child { border-bottom:0; }
+  .co img { width:30px; height:30px; border-radius:6px; object-fit:cover; background:#0c1116; flex:none; }
+  .co .nm { flex:1; font-size:.93rem; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .co .nm small { color:var(--muted); }
+  .co b { color:var(--blue); font-variant-numeric:tabular-nums; }
+  .updates { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+  .upd { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; display:block; transition:border-color .15s, transform .15s; }
+  .upd:hover { border-color:var(--blue); transform:translateY(-2px); }
+  .upd img { width:100%; display:block; aspect-ratio:868/290; object-fit:cover; background:#0c1116; }
+  .upd .txt { padding:12px 15px 14px; }
+  .upd .txt h4 { margin:0 0 3px; font-size:1rem; font-weight:700; }
+  .upd .txt p { margin:0; font-size:.86rem; color:var(--muted); }
+  .upd .txt span { display:inline-block; margin-top:8px; font-size:.8rem; color:var(--link); font-weight:600; }
+  .wall { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .wall a { display:block; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); text-decoration:none; }
+  .wall img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; }
+  .wall span { display:block; padding:8px 12px; font-size:.85rem; color:var(--muted); }
+  .wall span b { color:var(--text); display:block; font-weight:600; }
+  .xmas { border:1px solid #4a2a2e; border-radius:14px; padding:24px 20px; background:linear-gradient(160deg,#1c1013,#151b21 55%,#0f1a13); position:relative; overflow:hidden; }
+  .xmas::after { content:""; position:absolute; inset:0; background:radial-gradient(600px 200px at 85% 0%,rgba(47,174,96,.18),transparent 70%),radial-gradient(500px 200px at 10% 100%,rgba(214,69,69,.16),transparent 70%); pointer-events:none; }
+  .xmas > * { position:relative; z-index:1; }
+  .xmas h2 { color:#ffd27a; }
+  .xmas .panel { background:rgba(22,29,36,.8); border-color:#3a2f33; }
+  .xmas .panel .stat { color:#ffd27a; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:8px 0; }
+  details summary { cursor:pointer; font-weight:600; }
+  details p { margin:8px 0 0; color:var(--muted); }
+  .note { color:var(--muted); font-size:.83rem; }
+  .btn { display:inline-block; margin-top:8px; padding:8px 15px; border-radius:8px; background:var(--button); color:#fff; font-weight:600; text-decoration:none; font-size:.88rem; }
+  .btn:hover { background:var(--blue); }
+  .skeleton { color:var(--muted); }
+  footer { margin-top:52px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+  .fbar { height:5px; background:linear-gradient(90deg,var(--red),var(--gold),var(--green),var(--blue)); }
+  @media (max-width:640px){ .hero-bg{opacity:.28} h1{letter-spacing:-.5px} }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="ribbon">🎄 <b>Christmas on HaulMP is live</b> — Winterland event, Christmas Island, snow on the map and holiday paint jobs. <a href="#christmas">See what is on</a></div>
+<div class="lights" id="lights" aria-hidden="true"><span class="wire"></span></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="/">HaulMP <small>Traffic</small></a>
+    <a class="link" href="#live">Live</a>
+    <a class="link" href="#servers">Servers</a>
+    <a class="link" href="#hours">Busy hours</a>
+    <a class="link" href="#cities">Busiest cities</a>
+    <a class="link" href="#companies">Companies</a>
+    <a class="link" href="#updates">Updates</a>
+    <a class="link" href="#wallpapers">Wallpapers</a>
+    <a class="link" href="#christmas">Christmas</a>
+    <a class="link" href="#faq">Questions</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-fade"></div>
+  <div class="hero-in">
+    <div class="badges">
+      <span class="badge live" id="live-badge">Live</span>
+      <span class="badge">Open beta</span>
+      <span class="badge">Fan-made guide</span>
+      <span class="badge" style="color:#ffb3b3;border-color:#5a2a2a">🎄 Christmas edition</span>
+    </div>
+    <h1>HaulMP traffic,<br><em>live from the road</em></h1>
+    <p class="lead">How many drivers are on HaulMP right now, which servers are filling up, where the trucks are, and when the roads are busiest.</p>
+    <div class="hero-live">
+      <div class="big" id="live-total">–</div>
+      <div class="cap">drivers online now, across all HaulMP servers</div>
+    </div>
+    <div class="stamp" id="live-stamp">Loading live data…</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="live">
+    <div class="sec-head"><h2>Right now</h2></div>
+    <p class="sub">Live from HaulMP's public stats feed. Updates every 30 seconds.</p>
+    <div class="cards" id="now-cards">
+      <div class="card"><div class="num" id="n-driving">–</div><div class="lbl">driving on the road</div></div>
+      <div class="card"><div class="num" id="n-parked">–</div><div class="lbl">parked</div></div>
+      <div class="card"><div class="num" id="n-speed">–</div><div class="lbl">average speed of moving trucks</div></div>
+      <div class="card"><div class="num" id="n-convoys">–</div><div class="lbl">convoys rolling</div></div>
+      <div class="card"><div class="num" id="n-bigconvoy">–</div><div class="lbl">trucks in the biggest convoy</div></div>
+      <div class="card"><div class="num" id="n-companies">–</div><div class="lbl">companies on the road</div></div>
+      <div class="card"><div class="num" id="n-ping">–</div><div class="lbl">median ping</div></div>
+      <div class="card"><div class="num" id="n-members">–</div><div class="lbl">registered drivers</div></div>
+    </div>
+    <p class="note">HaulMP does not kick idle players yet, so the online count includes parked drivers. The record is <b id="rec-text">3,219 drivers</b>.</p>
+  </section>
+
+  <section id="servers">
+    <div class="sec-head"><h2>The HaulMP servers</h2></div>
+    <p class="sub">Each server has its own player limit and its own traffic. Bars show how full each one is right now.</p>
+    <div class="grid3" id="server-cards">
+      <div class="panel"><h4>Europe 1</h4><div class="bar"><i style="width:40%"></i></div><p>Loading…</p></div>
+      <div class="panel"><h4>Traffic 1 (AI traffic)</h4><div class="bar green"><i style="width:33%"></i></div><p>Loading…</p></div>
+      <div class="panel"><h4>Events</h4><div class="bar gold"><i style="width:7%"></i></div><p>Loading…</p></div>
+    </div>
+  </section>
+
+  <section id="hours">
+    <div class="sec-head"><h2>Players over the last 24 hours</h2></div>
+    <p class="sub">Average drivers online per 10 minutes, by server. Evenings are the busiest time; nights are the quietest.</p>
+    <div class="chart">
+      <div class="legend">
+        <span><i style="background:#1689e8"></i>Europe 1</span>
+        <span><i style="background:#3fb950"></i>Traffic 1 (AI)</span>
+        <span><i style="background:#f2c14e"></i>Events</span>
+      </div>
+      <svg id="chart" viewBox="0 0 860 320" width="100%" role="img" aria-label="Line chart: HaulMP players online per 10 minutes over the last 24 hours, by server"></svg>
+    </div>
+    <p class="note" id="chart-note">Times are in your local time zone. The count includes parked drivers.</p>
+  </section>
+
+  <section id="cities">
+    <div class="sec-head"><h2>Where the trucks are now</h2></div>
+    <p class="sub">Busiest cities at the moment, with the trucks counted in the last minute.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h4>Busiest cities right now</h4>
+        <table><thead><tr><th>#</th><th>City</th><th style="text-align:right">Trucks</th></tr></thead><tbody id="cities-body"><tr><td colspan="3" class="skeleton">Loading…</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <h4>Busiest countries right now</h4>
+        <div class="chips" id="countries-chips" style="margin-top:10px"><span class="skeleton">Loading…</span></div>
+        <h4 style="margin-top:18px">This week's busiest cities</h4>
+        <p class="note" id="week-note">Average drivers per day over the last week.</p>
+        <table><tbody id="week-cities"><tr><td class="skeleton">Loading…</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="companies">
+    <div class="sec-head"><h2>Top companies on the road now</h2></div>
+    <p class="sub">Virtual trucking companies with the most trucks counted in the last minute. This week's busiest company is <b id="week-top">–</b>.</p>
+    <div class="grid2">
+      <div class="panel" id="companies-now"><span class="skeleton">Loading…</span></div>
+      <div class="panel">
+        <h4>About the company scene</h4>
+        <p style="margin-top:8px">HaulMP has a big virtual trucking company scene. Thousands of companies run deliveries together, plan convoys and keep shared records of every trip.</p>
+        <p style="margin-top:8px">Want to join one, or start your own? Browse the companies list on HaulMP.</p>
+        <a class="btn" href="https://vtc.haulmp.com/">Browse companies</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="updates">
+    <div class="sec-head"><h2>New updates on HaulMP</h2></div>
+    <p class="sub">The latest HaulMP updates, with the official banners from the HaulMP team.</p>
+    <div class="updates">
+      <a class="upd" href="https://forum.haulmp.com/t/19471-haulmp-now-supports-vr" target="_blank" rel="noopener">
+        <img src="assets/update-vr.webp" alt="HaulMP now supports VR in beta, ETS2 first" loading="lazy">
+        <div class="txt"><h4>🥽 HaulMP now supports VR</h4><p>16 December 2026 · VR mode is in beta. Start your headset software, open the launcher's Settings and tick VR mode.</p><span>Read the announcement →</span></div>
+      </a>
+      <a class="upd" href="https://forum.haulmp.com/t/19260-ets2-1-62-4-2-is-supported" target="_blank" rel="noopener">
+        <img src="assets/update-1.62.4.2.webp" alt="HaulMP now supports ETS2 1.62.4.2 and the Winterland event" loading="lazy">
+        <div class="txt"><h4>❄️ ETS2 1.62.4.2 + Winterland event</h4><p>15 December 2026 · Version 0.86.13 adds the new game update, the Tokens of Winterland event, Christmas Island coach trips and stream skins (beta).</p><span>Read the announcement →</span></div>
+      </a>
+      <a class="upd" href="https://forum.haulmp.com/t/18006-christmas-has-arrived-on-haulmp" target="_blank" rel="noopener">
+        <img src="assets/update-0.86.7.webp" alt="HaulMP 0.86.7 Winter update: rigids are here" loading="lazy">
+        <div class="txt"><h4>🎄 HaulMP 0.86.7 – the winter update</h4><p>11 December 2026 · Christmas Island, portals, presents and sweets, rigid trucks, multidrop for every truck and a full winter map.</p><span>Read the announcement →</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="wallpapers">
+    <div class="sec-head"><h2>Wallpapers</h2></div>
+    <p class="sub">Official HaulMP images, ready to save. Click one to download it.</p>
+    <div class="wall">
+      <a href="assets/hero-2.webp" download="haulmp-wallpaper-trucks.webp"><img src="assets/hero-2.webp" alt="Line of customised Scania trucks in front of a blue depot" loading="lazy" style="aspect-ratio:1280/559"><span><b>Depot lineup</b>Customised Scania trucks · 1280 × 559</span></a>
+      <a href="assets/hero-1.webp" download="haulmp-wallpaper-fleet.webp"><img src="assets/hero-1.webp" alt="Fleet of customised trucks with light bars" loading="lazy"><span><b>Night fleet</b>Customised trucks · 768 × 389</span></a>
+      <a href="assets/hero-3.webp" download="haulmp-wallpaper-road.webp"><img src="assets/hero-3.webp" alt="Mercedes-Benz truck with a Krone trailer on the road" loading="lazy"><span><b>On the road</b>Mercedes-Benz with Krone trailer · 768 × 432</span></a>
+    </div>
+    <p class="note">Images belong to the HaulMP team. This is a fan site.</p>
+  </section>
+
+  <section id="christmas">
+    <div class="xmas">
+      <div class="badge" style="color:#ffb3b3;border-color:#5a2a2a;margin-bottom:10px">🎄 Winter on HaulMP</div>
+      <h2>Christmas on HaulMP</h2>
+      <p class="sub">The winter update brings snow, a Christmas island and a holiday event to the roads. Many players drive the snowy map in December, so the traffic looks different too.</p>
+      <div class="grid3" style="margin-top:14px">
+        <div class="panel">
+          <h4>Tokens of Winterland</h4>
+          <p>The World of Trucks event works on HaulMP. Take an event job in the game's job screen, drive through the portal to Winterland, and deliver. Other drivers see the event trailers.</p>
+        </div>
+        <div class="panel">
+          <h4>Christmas Island</h4>
+          <p>A snowy island under the northern lights. HaulMP loads Christmas cargo for it, and jobs to the island go through portal rings at fuel stations. The live map shows the island and the drivers there.</p>
+        </div>
+        <div class="panel">
+          <h4>Snow, lights and paint jobs</h4>
+          <p>The winter map adds snow on roads and roofs, Christmas lights on motorway signs, decorated towns and ferries. New paint jobs include Let It Snow and The Grinch.</p>
+        </div>
+        <div class="panel">
+          <h4>The Present Hunt</h4>
+          <p>A Christmas event from the HaulMP team, announced on the forum in December.</p>
+        </div>
+        <div class="panel">
+          <h4>Coaches in winter</h4>
+          <p>Coach jobs were reworked in 0.86.13 and coach trips can call at Christmas Island too, so passenger drivers get a festive route as well.</p>
+        </div>
+        <div class="panel">
+          <h4>How to join</h4>
+          <p>Update ETS2 and the HaulMP launcher, then pick a server. You need your own copy of ETS2 on Steam and Windows 10 or 11.</p>
+          <a class="btn" href="https://haulmp.com/">Visit the official site</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-head"><h2>Questions</h2></div>
+    <details open>
+      <summary>Does HaulMP have AI traffic?</summary>
+      <p>Yes. The Traffic 1 server shares the same AI traffic between all drivers. It has a limit of 800 drivers. Road events like accidents, roadworks, police and debris are shown on the live map.</p>
+    </details>
+    <details>
+      <summary>How many players are on HaulMP?</summary>
+      <p id="faq-players">The live count is at the top of this page. HaulMP has had a record of 3,219 drivers online at once, set on 16 November 2026, and nearly 100,000 registered drivers.</p>
+    </details>
+    <details>
+      <summary>When is the best time to drive on HaulMP?</summary>
+      <p>For the most company, drive in the evening, around 18:00 to 21:00. For quiet roads, drive in the early morning, around 03:00 to 06:00.</p>
+    </details>
+    <details>
+      <summary>How many players can be on HaulMP at once?</summary>
+      <p>Europe 1 holds 4,000 drivers, Traffic 1 holds 800, and the Events server holds 1,500.</p>
+    </details>
+    <details>
+      <summary>Does HaulMP support coaches?</summary>
+      <p>Yes. HaulMP supports the ETS2 Coaches DLC and its own Autocar app for passenger trips. Coach trips can call at Christmas Island.</p>
+    </details>
+    <details>
+      <summary>Is this the official HaulMP site?</summary>
+      <p>No. This is a fan-made page. The official stats are at stats.haulmp.com, the live map is at map.haulmp.com, and the game is at haulmp.com.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p><strong>Community project.</strong> This is a fan-made HaulMP traffic guide and is not affiliated with or endorsed by HaulMP or SCS Software. Live data comes from HaulMP's public stats feed (stats.haulmp.com) through a small caching backend. See the official <a href="https://stats.haulmp.com/">HaulMP server stats</a>, the <a href="https://map.haulmp.com/">live map</a> and <a href="https://haulmp.com/">haulmp.com</a>.</p>
+  </footer>
+</main>
+<div class="fbar"></div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Config: put your Cloudflare Worker URL here. Leave "" to read stats.haulmp.com directly.
+// ---------------------------------------------------------------------------
+const API_BASE = "https://haulmp-traffic-api.charlesworthreece2013x.workers.dev";
+const DIRECT = "https://stats.haulmp.com";
+const REFRESH_MS = 30000;
+
+// Saved snapshot, used only if both the backend and the direct API fail.
+const FALLBACK = {
+  stats: {
+    realms: [
+      { id:"europe1", name:"Europe 1", online:true, players:1613, capacity:4000 },
+      { id:"traffic", name:"Traffic 1", online:true, players:263, capacity:800 },
+      { id:"events", name:"Events", online:true, players:98, capacity:1500 }
+    ],
+    total: 1974, record: { players: 3219, at: 1794859157271 }, facts: { members: 98094, client: 924 },
+    updatedAt: "2026-12-19T13:20:00Z"
+  },
+  deep: {
+    now: {
+      trucks:1974, driving:939, parked:1029, speed:75, ping:45, convoys:23, biggestConvoy:6,
+      companiesDriving:729,
+      cities:[{name:"Nuremberg",country:"Germany",count:143},{name:"Frankfurt am Main",country:"Germany",count:113},{name:"Prague",country:"Czech Republic",count:112},{name:"Munich",country:"Germany",count:104},{name:"Hamburg",country:"Germany",count:41},{name:"Berlin",country:"Germany",count:29},{name:"Klagenfurt am Wörthersee",country:"Austria",count:25},{name:"Paris",country:"France",count:21},{name:"Cologne",country:"Germany",count:21},{name:"Winsen",country:"Germany",count:19}],
+      countries:[{name:"Germany",count:648},{name:"France",count:192},{name:"Czech Republic",count:159},{name:"Italy",count:142},{name:"Sweden",count:98}],
+      companies:[{name:"X-TeaM",tag:"X-TEAM",count:22},{name:"CloudSpur Transports",tag:"C.T",count:21},{name:"T.I.R. ITALY",tag:"T.I.R",count:21},{name:"T-LOG LEGENDES",tag:"T-LOG",count:19},{name:"Heavy Equipment Logistics Professionals",tag:"HELP",count:19}]
+    },
+    week: { cities:[{name:"Prague",country:"Czech Republic",count:85.9},{name:"Nuremberg",country:"Germany",count:81.4},{name:"Frankfurt am Main",country:"Germany",count:78.7},{name:"Hamburg",country:"Germany",count:28.3},{name:"Berlin",country:"Germany",count:19.5}], companies:[{name:"X-TeaM",tag:"X-TEAM",count:23}] }
+  },
+  history: null
+};
+const FALLBACK_HOURLY = [1570,1817,1976,2108,2330,2541,2759,2791,2562,2028,1404,963,649,445,360,356,364,440,586,759,1042,1383,1602,1853,1967];
+
+const $ = id => document.getElementById(id);
+const fmt = n => (n == null || isNaN(n)) ? "–" : Math.round(n).toLocaleString("en-US");
+const fmt1 = n => (n == null || isNaN(n)) ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 });
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+let live = false;
+let lastOk = 0;
+
+async function getJSON(url, timeoutMs) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), timeoutMs || 9000);
+  try {
+    const r = await fetch(url, { signal: c.signal, headers: { "accept": "application/json" } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const ct = r.headers.get("content-type") || "";
+    if (!ct.includes("json")) throw new Error("Not JSON");
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+function unwrap(res) {
+  // Backend answers: { ok, fetchedAt, data }. Direct upstream answers: raw object.
+  return (res && typeof res === "object" && "ok" in res && "data" in res) ? res.data : res;
+}
+
+async function loadAll() {
+  // 1) Backend (one call)
+  if (API_BASE) {
+    try {
+      const j = unwrap(await getJSON(API_BASE + "/api/all"));
+      if (j && j.stats && j.deep) return { stats: j.stats, deep: j.deep, history: j.history || null, source: "backend" };
+    } catch (e) { /* try direct next */ }
+  }
+  // 2) Direct public API (allows cross-origin reads)
+  try {
+    const [stats, deep, history] = await Promise.all([
+      getJSON(DIRECT + "/api/stats"),
+      getJSON(DIRECT + "/api/deep"),
+      getJSON(DIRECT + "/api/history?range=24h").catch(() => null)
+    ]);
+    if (stats && deep) return { stats, deep, history, source: "direct" };
+  } catch (e) { /* fall through */ }
+  // 3) Saved snapshot
+  return { stats: FALLBACK.stats, deep: FALLBACK.deep, history: FALLBACK.history, source: "snapshot" };
+}
+
+function render(data) {
+  const { stats, deep, source } = data;
+  live = source !== "snapshot";
+  const now = deep && deep.now ? deep.now : {};
+  const week = deep && deep.week ? deep.week : {};
+
+  // badges + stamp
+  const badge = $("live-badge");
+  if (live) {
+    badge.textContent = "Live";
+    badge.className = "badge live";
+    lastOk = Date.now();
+  } else {
+    badge.textContent = "Saved snapshot";
+    badge.className = "badge off";
+  }
+  const stampTime = new Date();
+  $("live-stamp").textContent = live
+    ? "Updated " + stampTime.toLocaleTimeString() + " · refreshes every 30 seconds · source: " + (source === "backend" ? "HaulMP traffic backend" : "stats.haulmp.com")
+    : "Live data could not be loaded. Showing the saved snapshot from 19 December 2026.";
+
+  // hero
+  const total = stats.total != null ? stats.total : now.trucks;
+  $("live-total").textContent = fmt(total);
+  document.title = (live ? fmt(total) + " players online · " : "") + "HaulMP Traffic – Live Player Count, Servers, Busy Cities and Hours";
+
+  // right now cards
+  $("n-driving").textContent = fmt(now.driving);
+  $("n-parked").textContent = fmt(now.parked);
+  $("n-speed").textContent = now.speed != null ? fmt(now.speed) + " km/h" : "–";
+  $("n-convoys").textContent = fmt(now.convoys);
+  $("n-bigconvoy").textContent = fmt(now.biggestConvoy);
+  $("n-companies").textContent = fmt(now.companiesDriving);
+  $("n-ping").textContent = now.ping != null ? fmt(now.ping) + " ms" : "–";
+  $("n-members").textContent = fmt(stats.facts && stats.facts.members);
+  if (stats.record && stats.record.players) {
+    const d = new Date(stats.record.at);
+    $("rec-text").textContent = fmt(stats.record.players) + " drivers (" + d.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }) + ")";
+  }
+
+  // servers
+  const sc = $("server-cards");
+  const realms = stats.realms || [];
+  const evCount = realms[0] && realms[0].events;
+  sc.innerHTML = realms.map((r, i) => {
+    const pct = r.capacity ? Math.round(r.players / r.capacity * 100) : 0;
+    const cls = i === 0 ? "" : (i === 1 ? " green" : " gold");
+    const desc = i === 0 ? "The main server. Most players drive here."
+      : i === 1 ? "Every driver shares the same AI traffic. Road events: " + fmt(r.events || evCount) + "."
+      : "A server for organised convoys and events.";
+    return '<div class="panel"><h4>' + esc(r.name) + (r.online === false ? " (offline)" : "") + '</h4>' +
+      '<div class="bar' + cls + '"><i style="width:' + pct + '%"></i></div>' +
+      '<p><b style="color:var(--text)">' + fmt(r.players) + '</b> of ' + fmt(r.capacity) + ' places used (' + pct + '%). ' + desc + '</p></div>';
+  }).join("");
+
+  // chart
+  drawChart(data.history, stats);
+
+  // cities
+  const cities = now.cities || [];
+  const maxC = cities.reduce((m, c) => Math.max(m, c.count), 1);
+  $("cities-body").innerHTML = cities.slice(0, 10).map((c, i) =>
+    '<tr><td>' + (i + 1) + '</td><td>' + esc(c.name) + ', ' + esc(c.country) + '</td><td class="num"><span class="citybar" style="width:' + Math.max(4, Math.round(c.count / maxC * 80)) + 'px"></span> ' + fmt(c.count) + '</td></tr>'
+  ).join("") || '<tr><td colspan="3" class="skeleton">No city data.</td></tr>';
+
+  // countries
+  const countries = now.countries || [];
+  $("countries-chips").innerHTML = countries.slice(0, 10).map(c =>
+    '<span class="chip">' + esc(c.name) + '<b>' + fmt(c.count) + '</b></span>'
+  ).join("") || '<span class="skeleton">No country data.</span>';
+
+  // week cities
+  const wc = week.cities || [];
+  $("week-cities").innerHTML = wc.slice(0, 8).map((c, i) =>
+    '<tr><td style="color:var(--muted);width:24px">' + (i + 1) + '</td><td>' + esc(c.name) + ', ' + esc(c.country) + '</td><td class="num">' + fmt1(c.count) + '</td></tr>'
+  ).join("") || '<tr><td class="skeleton">No weekly data.</td></tr>';
+
+  // companies
+  const cos = now.companies || [];
+  $("companies-now").innerHTML = "<h4>Most active companies right now</h4>" + (cos.slice(0, 8).map(c =>
+    '<div class="co">' +
+    (c.logo ? '<img src="' + esc(c.logo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">') +
+    '<div class="nm">' + esc(c.name) + (c.tag ? ' <small>[' + esc(c.tag) + ']</small>' : '') + '</div><b>' + fmt(c.count) + '</b></div>'
+  ).join("") || '<span class="skeleton">No company data.</span>');
+  $("week-top").textContent = (week.companies && week.companies[0]) ? (week.companies[0].name + " (" + fmt1(week.companies[0].count) + " trucks a day)") : "–";
+
+  // FAQ numbers
+  if (stats.record && stats.facts) {
+    $("faq-players").textContent = "The live count is at the top of this page. HaulMP has had a record of " + fmt(stats.record.players) + " drivers online at once, and " + fmt(stats.facts.members) + " registered drivers.";
+  }
+}
+
+function drawChart(history, stats) {
+  const svg = $("chart");
+  const W = 860, H = 320, L = 50, R = 14, T = 16, B = 36;
+  const ns = "http://www.w3.org/2000/svg";
+  const parts = [];
+  const hasHist = history && history.series && typeof history.series === "object" && history.from != null;
+
+  let points = []; // {t, v, color, name}
+  if (hasHist) {
+    const bucket = (history.bucketMinutes || 10) * 60000;
+    const from = history.from;
+    const defs = [
+      ["europe1", "#1689e8", "Europe 1"],
+      ["traffic", "#3fb950", "Traffic 1"],
+      ["events", "#f2c14e", "Events"]
+    ];
+    for (const [key, color, name] of defs) {
+      const s = history.series[key] || [];
+      for (const [i, v] of s) points.push({ t: from + i * bucket, v, color, name });
+    }
+  } else {
+    // saved snapshot: 25 hourly points, total only
+    const t0 = Date.now() - 24 * 3600000;
+    FALLBACK_HOURLY.forEach((v, i) => points.push({ t: t0 + i * 3600000, v, color: "#1689e8", name: "All servers" }));
+  }
+  if (!points.length) { svg.innerHTML = '<text x="50%" y="50%" fill="#abb6c2" text-anchor="middle" font-size="14">No chart data</text>'; return; }
+
+  const tMin = Math.min(...points.map(p => p.t)), tMax = Math.max(...points.map(p => p.t));
+  const vMaxRaw = Math.max(...points.map(p => p.v));
+  const step = vMaxRaw > 4000 ? 1000 : 500;
+  const vMax = Math.ceil(vMaxRaw * 1.12 / step) * step;
+  const X = t => L + (W - L - R) * (t - tMin) / Math.max(1, tMax - tMin);
+  const Y = v => T + (H - T - B) * (1 - v / vMax);
+
+  // grid + y labels
+  for (let v = 0; v <= vMax; v += step) {
+    parts.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="#303942" stroke-width="1"/>');
+    parts.push('<text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" fill="#abb6c2" font-size="11" text-anchor="end">' + v.toLocaleString("en-US") + '</text>');
+  }
+  // x labels: every 4 hours
+  const spanH = (tMax - tMin) / 3600000;
+  const every = spanH > 12 ? 4 : 2;
+  const start = new Date(tMin);
+  start.setMinutes(0, 0, 0);
+  start.setHours(start.getHours() + 1);
+  for (let t = start.getTime(); t <= tMax; t += every * 3600000) {
+    const lab = new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    parts.push('<line x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#303942" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>');
+    parts.push('<text x="' + X(t).toFixed(1) + '" y="' + (H - B + 18) + '" fill="#abb6c2" font-size="11" text-anchor="middle">' + lab + '</text>');
+  }
+  // group by series
+  const groups = {};
+  for (const p of points) { (groups[p.name] = groups[p.name] || { color: p.color, pts: [] }).pts.push(p); }
+  for (const name in groups) {
+    const g = groups[name];
+    g.pts.sort((a, b) => a.t - b.t);
+    const d = g.pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+    if (name === "Europe 1" || Object.keys(groups).length === 1) {
+      const area = d + " L" + X(g.pts[g.pts.length - 1].t).toFixed(1) + " " + Y(0).toFixed(1) + " L" + X(g.pts[0].t).toFixed(1) + " " + Y(0).toFixed(1) + " Z";
+      parts.push('<path d="' + area + '" fill="' + g.color + '" fill-opacity=".10"/>');
+    }
+    parts.push('<path d="' + d + '" fill="none" stroke="' + g.color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>');
+  }
+  svg.innerHTML = parts.join("");
+  $("chart-note").textContent = "Times are in your local time zone. " + (hasHist ? "Peak in the last 24 hours: " + fmt(history.peak && history.peak.players) + " players; average " + fmt(history.average) + "." : "Saved snapshot (hourly totals).") + " The count includes parked drivers.";
+}
+
+async function refresh() {
+  const data = await loadAll();
+  render(data);
+}
+
+// first load + timer
+refresh();
+setInterval(refresh, REFRESH_MS);
+setInterval(() => {
+  if (live && lastOk) {
+    const s = Math.round((Date.now() - lastOk) / 1000);
+    const stamp = $("live-stamp");
+    if (stamp && !stamp.dataset.base) { /* keep simple */ }
+  }
+}, 1000);
+
+// ---------------------------------------------------------------------------
+// Christmas lights
+// ---------------------------------------------------------------------------
+(function () {
+  const box = $("lights");
+  const colors = ["#ff4d4d", "#f2c14e", "#3fb950", "#1689e8", "#ff8bd6", "#fff3b0"];
+  const n = Math.max(14, Math.min(40, Math.floor(window.innerWidth / 42)));
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement("i");
+    const x = (i + 0.5) / n * 100;
+    const y = 4 + Math.abs(Math.sin(i * 0.9)) * 9;
+    b.style.left = x + "%";
+    b.style.top = (6 + y) + "px";
+    b.style.setProperty("--c", colors[i % colors.length]);
+    b.style.setProperty("--d", (i * 0.17).toFixed(2) + "s");
+    box.appendChild(b);
+  }
+})();
+
+// ---------------------------------------------------------------------------
+// Snow
+// ---------------------------------------------------------------------------
+(function () {
+  const canvas = $("snow"), ctx = canvas.getContext("2d");
+  let flakes = [];
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  function reset(f, top) {
+    f.x = Math.random() * canvas.width; f.y = top ? -10 : Math.random() * canvas.height;
+    f.r = 1 + Math.random() * 2.1; f.s = 0.35 + Math.random() * 1.0; f.d = Math.random() * 6.28; f.o = 0.3 + Math.random() * 0.5;
+  }
+  resize();
+  flakes = Array.from({ length: 65 }, () => { const f = {}; reset(f, false); return f; });
+  if (reduce) return;
+  let last = 0;
+  function tick(ts) {
+    if (ts - last > 33) {
+      last = ts;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        f.y += f.s; f.x += Math.sin(f.d) * 0.35; f.d += 0.01;
+        if (f.y > canvas.height + 10) reset(f, true);
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+        ctx.fillStyle = "rgba(255,255,255," + f.o + ")"; ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener("resize", resize);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
