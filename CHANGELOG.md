@@ -2,6 +2,16 @@
 
 All dates are in 2026. The live site is https://charlesworthreece2013x-tech.github.io/haulmp-traffic/.
 
+## 1.2.1 – 20 December 2026
+
+### Added
+- Social share card `social-preview.jpg` (1280 × 640). Links to the site now show this image on social media and chat apps.
+- Full link preview tags: Open Graph image type, size, alt text and site name, plus Twitter/X large image card tags.
+
+### Changed
+- The share image is now a JPEG file, because some apps do not show WebP images in link previews.
+- The page shows version 1.2.1.
+
 ## 1.2.0 – 20 December 2026
 
 ### Added

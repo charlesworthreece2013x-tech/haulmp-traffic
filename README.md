@@ -29,6 +29,20 @@ python3 -m http.server 3000
 # then open http://localhost:3000/
 ```
 
+## Social image
+
+`social-preview.jpg` (1280 × 640, 236 KB) is the share card for the site and for this repository. The page uses it for link previews (Open Graph and Twitter/X tags). Rebuild it from `hero-2.webp` with `python3 tools/make-social-preview.py` (needs Pillow; the script downloads the free Barlow font).
+
+To use it as the repository social preview on GitHub, open **Settings → Social preview → Edit → Upload an image** and pick `social-preview.jpg`. GitHub has no API for that setting.
+
+## GitHub About box
+
+The About box is a repository setting on GitHub. Copy these values:
+
+- **Description:** `Live HaulMP traffic dashboard: drivers online now, servers, 24-hour to 30-day charts, busiest hours of the week, cities, companies and community totals. Fan-made, free, no sign-in.`
+- **Website:** `https://charlesworthreece2013x-tech.github.io/haulmp-traffic/`
+- **Topics:** `haulmp`, `ets2`, `euro-truck-simulator-2`, `multiplayer`, `live-stats`, `trucking`, `fan-site`, `static-site`, `github-pages`, `javascript`, `html`, `css`
+
 ## Releases
 
 Releases are published by GitHub Actions. When `CHANGELOG.md` has a new top version and the change is pushed to `main`, [`.github/workflows/release.yml`](.github/workflows/release.yml) creates the matching `vX.Y.Z` tag and GitHub release with the notes from `CHANGELOG.md`.
