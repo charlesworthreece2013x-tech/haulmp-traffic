@@ -1,6 +1,6 @@
 # HaulMP Traffic
 
-Live HaulMP traffic dashboard: drivers online now, servers, 24-hour to 30-day charts, busiest hours of the week, cities, companies and community totals. Fan-made, free, no sign-in.
+Live HaulMP traffic: drivers online now, servers, 24h–30d charts, busy hours, cities, companies. Fan-made, free.
 
 **Live site:** https://charlesworthreece2013x-tech.github.io/haulmp-traffic/
 
@@ -39,7 +39,7 @@ To use it as the repository social preview on GitHub, open **Settings → Social
 
 The About box is a repository setting on GitHub. Copy these values:
 
-- **Description:** `Live HaulMP traffic dashboard: drivers online now, servers, 24-hour to 30-day charts, busiest hours of the week, cities, companies and community totals. Fan-made, free, no sign-in.`
+- **Description (112 characters, fits the About box, search results and link previews):** `Live HaulMP traffic: drivers online now, servers, 24h–30d charts, busy hours, cities, companies. Fan-made, free.`
 - **Website:** `https://charlesworthreece2013x-tech.github.io/haulmp-traffic/`
 - **Topics:** `haulmp`, `ets2`, `euro-truck-simulator-2`, `multiplayer`, `live-stats`, `trucking`, `fan-site`, `static-site`, `github-pages`, `javascript`, `html`, `css`
 
