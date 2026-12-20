@@ -1,0 +1,34 @@
+name: Publish release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create the tag and GitHub release for the top CHANGELOG version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          HEADING=$(grep -m1 -E '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md)
+          VERSION=$(printf '%s\n' "$HEADING" | sed -E 's/^## ([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          TAG="v$VERSION"
+          TITLE="v$(printf '%s\n' "$HEADING" | sed -E 's/^## //')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Nothing to do."
+            exit 0
+          fi
+          {
+            printf '**Live site:** https://charlesworthreece2013x-tech.github.io/haulmp-traffic/\n\n'
+            awk '/^## [0-9]+\.[0-9]+\.[0-9]+/ { n++; next } n == 1 { if (!started && $0 == "") next; started = 1; print }' CHANGELOG.md
+          } > release-notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TITLE" --notes-file release-notes.md --latest
+          echo "Published $TITLE"

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HaulMP Traffic – Live Player Count, Servers, Busy Cities and Hours</title>
-<meta name="description" content="Live HaulMP traffic and player stats: drivers online now, servers, busiest hours, busiest cities, top companies, updates and Christmas on HaulMP. Live data from the public HaulMP stats feed, with a saved snapshot as fallback.">
+<meta name="description" content="Live HaulMP traffic and player stats: drivers online now, servers, 24-hour, 7-day and 30-day charts, busiest hours of the week, busiest cities, top companies and community totals, updates and Christmas on HaulMP. Live data from the public HaulMP stats feed, with a saved snapshot as fallback.">
 <link rel="canonical" href="https://charlesworthreece2013x-tech.github.io/haulmp-traffic/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101418'/%3E%3Cpath d='M6 22V10h4l6 8V10h4v12h-4l-6-8v8z' fill='%231689e8'/%3E%3Ccircle cx='25' cy='9' r='4' fill='%23e0524b'/%3E%3C/svg%3E">
 <meta property="og:title" content="HaulMP Traffic – Live Player Count and Busy Hours">
-<meta property="og:description" content="Live drivers online, server counts, busiest cities and top companies on HaulMP, the ETS2 multiplayer mod.">
+<meta property="og:description" content="Live drivers online, server counts, busy hours of the week, busiest cities, top companies and community totals on HaulMP, the ETS2 multiplayer mod.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://charlesworthreece2013x-tech.github.io/haulmp-traffic/hero-1.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,9 +81,44 @@
   .bar > i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--blue),#5fb6ff); }
   .bar.green > i { background:linear-gradient(90deg,#2ea043,#7ee08f); }
   .bar.gold > i { background:linear-gradient(90deg,#c9972e,#ffd77a); }
-  .chart { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 12px 6px; overflow-x:auto; }
-  .legend { display:flex; gap:16px; flex-wrap:wrap; padding:2px 6px 8px; font-size:.85rem; color:var(--muted); font-weight:500; }
-  .legend i { display:inline-block; width:12px; height:3px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+  .ranges { display:flex; gap:4px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:3px; }
+  .ranges button { background:none; border:0; color:var(--muted); font-family:inherit; font-size:.86rem; font-weight:600; padding:6px 13px; border-radius:7px; cursor:pointer; }
+  .ranges button:hover { color:var(--text); }
+  .ranges button.on { background:var(--button); color:#fff; }
+  .chart { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 12px 8px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; padding:2px 4px 8px; font-size:.92rem; color:#d5dee8; font-weight:600; }
+  .legend i { display:inline-block; width:14px; height:4px; border-radius:2px; margin-right:7px; vertical-align:middle; }
+  .chart-wrap { position:relative; }
+  #chart { display:block; width:100%; touch-action:pan-y; }
+  .tip { position:absolute; z-index:5; pointer-events:none; background:#0d141b; border:1px solid #3a4a5c; border-radius:9px; padding:8px 10px; font-size:.84rem; color:#e6edf4; box-shadow:0 8px 24px rgba(0,0,0,.55); min-width:160px; white-space:nowrap; }
+  .tip-head { font-weight:700; color:#fff; margin-bottom:4px; }
+  .tip-row { display:flex; align-items:center; gap:7px; }
+  .tip-row i { width:9px; height:9px; border-radius:50%; flex:none; }
+  .tip-row span { flex:1; color:#b9c7d6; }
+  .tip-row b { font-variant-numeric:tabular-nums; }
+  .tip-total { border-top:1px solid #2a3a4a; margin-top:4px; padding-top:4px; }
+  .tip-total i { background:none; }
+  .chart-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:10px; }
+  .chart-stats .card { padding:11px 14px; }
+  .chart-stats .num { font-size:1.25rem; }
+  .chart-stats .num.blue { color:var(--blue); }
+  .busy { margin-top:14px; }
+  .busy h3 { margin:0 0 2px; }
+  .heat-scroll { overflow-x:auto; padding-bottom:4px; }
+  .heat { display:grid; grid-template-columns:32px repeat(24, minmax(15px, 1fr)); gap:3px; min-width:500px; margin-top:10px; }
+  .heat .hl, .heat .hr { font-size:.76rem; color:#b9c7d6; display:flex; align-items:center; }
+  .heat .hr { justify-content:center; height:20px; }
+  .heat .hc { height:22px; border-radius:4px; background:#0f151b; border:1px solid rgba(255,255,255,.04); }
+  .comm { margin-top:11px; }
+  .comm h3 { margin:0 0 2px; }
+  #comm-totals { margin:12px 0 6px; }
+  .comm-table { font-size:.88rem; }
+  .comm-table th, .comm-table td { padding:7px 8px; }
+  .comm-co { display:flex; align-items:center; gap:8px; min-width:0; }
+  .comm-co img { width:24px; height:24px; border-radius:5px; object-fit:cover; background:#0c1116; flex:none; }
+  .comm-co span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .comm-co small { color:var(--muted); }
+  @media (max-width:560px){ .comm-table th:nth-child(3), .comm-table td:nth-child(3) { display:none; } .chart-stats { grid-template-columns:repeat(3,minmax(0,1fr)); } .chart-stats .card { padding:9px 10px; } .chart-stats .num { font-size:1.02rem; } .ranges button { padding:6px 10px; } }
   table { width:100%; border-collapse:collapse; margin:4px 0; font-size:.93rem; }
   th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
   th { color:var(--muted); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.6px; }
@@ -195,7 +230,7 @@
 
 <nav>
   <div class="nav-in">
-    <a class="brand" href="/">HaulMP <small>Traffic · v1.1</small></a>
+    <a class="brand" href="./">HaulMP <small>Traffic · v1.2</small></a>
     <a class="link" href="#live">Live</a>
     <a class="link" href="#servers">Servers</a>
     <a class="link" href="#hours">Busy hours</a>
@@ -243,6 +278,9 @@
       <div class="card"><div class="num" id="n-companies">–</div><div class="lbl">companies on the road</div></div>
       <div class="card"><div class="num" id="n-ping">–</div><div class="lbl">median ping</div></div>
       <div class="card"><div class="num" id="n-members">–</div><div class="lbl">registered drivers</div></div>
+      <div class="card"><div class="num" id="n-busiest">–</div><div class="lbl">busiest server now</div></div>
+      <div class="card"><div class="num" id="n-load">–</div><div class="lbl">places used on all servers</div></div>
+      <div class="card"><div class="num" id="n-record">–</div><div class="lbl">all-time record</div></div>
     </div>
     <p class="note">HaulMP does not kick idle players yet, so the online count includes parked drivers. The record is <b id="rec-text">3,219 drivers</b>.</p>
   </section>
@@ -258,17 +296,39 @@
   </section>
 
   <section id="hours">
-    <div class="sec-head"><h2>Players over the last 24 hours</h2></div>
-    <p class="sub">Average drivers online per 10 minutes, by server. Evenings are the busiest time; nights are the quietest.</p>
+    <div class="sec-head">
+      <h2>Player traffic over time</h2>
+      <div class="ranges" id="range-tabs" role="group" aria-label="Chart time range">
+        <button type="button" data-range="24h" class="on" aria-pressed="true">24 hours</button>
+        <button type="button" data-range="7d" aria-pressed="false">7 days</button>
+        <button type="button" data-range="30d" aria-pressed="false">30 days</button>
+      </div>
+    </div>
+    <p class="sub" id="hours-sub">Average drivers online per 10 minutes, by server. In Europe, evenings are the busiest time and nights are the quietest.</p>
     <div class="chart">
       <div class="legend">
         <span><i style="background:#1689e8"></i>Europe 1</span>
         <span><i style="background:#3fb950"></i>Traffic 1 (AI)</span>
         <span><i style="background:#f2c14e"></i>Events</span>
       </div>
-      <svg id="chart" viewBox="0 0 860 320" width="100%" role="img" aria-label="Line chart: HaulMP players online per 10 minutes over the last 24 hours, by server"></svg>
+      <div class="chart-wrap">
+        <svg id="chart" viewBox="0 0 860 330" width="100%" role="img" aria-label="Line chart: HaulMP players online over time, by server"></svg>
+        <div class="tip" id="chart-tip" hidden></div>
+      </div>
     </div>
-    <p class="note" id="chart-note">Times are in your local time zone. The count includes parked drivers.</p>
+    <div class="chart-stats" id="chart-stats">
+      <div class="card"><div class="num blue" id="cs-peak">–</div><div class="lbl">peak drivers online</div></div>
+      <div class="card"><div class="num" id="cs-avg">–</div><div class="lbl">average drivers online</div></div>
+      <div class="card"><div class="num" id="cs-when">–</div><div class="lbl">time of the peak</div></div>
+    </div>
+    <p class="note" id="chart-note">Times are in your local time zone. Hover or tap the graph to see exact numbers. The count includes parked drivers.</p>
+
+    <div class="panel busy" id="busy-panel">
+      <h3>Busiest hours of the week</h3>
+      <p class="note" id="busy-sub">Average drivers online by weekday and hour, in your local time zone.</p>
+      <div class="heat-scroll"><div class="heat" id="heat" role="img" aria-label="Heat map of average HaulMP drivers online by weekday and hour"></div></div>
+      <p class="note" id="busy-note" style="margin:8px 0 0">Loading…</p>
+    </div>
   </section>
 
   <section id="cities">
@@ -301,6 +361,15 @@
         <a class="btn" href="https://vtc.haulmp.com/">Browse companies</a>
       </div>
     </div>
+    <div class="panel comm" id="community">
+      <div class="sec-head"><h3>Company community in the last 30 days</h3></div>
+      <p class="note" style="margin:0">Virtual trucking companies on HaulMP, with the distance and deliveries they record on vtc.haulmp.com.</p>
+      <div class="cards" id="comm-totals"></div>
+      <table class="comm-table">
+        <thead><tr><th>#</th><th>Company</th><th style="text-align:right">Drivers</th><th style="text-align:right">Deliveries</th><th style="text-align:right">km driven</th></tr></thead>
+        <tbody id="comm-top"><tr><td colspan="5" class="skeleton">Loading…</td></tr></tbody>
+      </table>
+    </div>
   </section>
 
   <section id="updates">
@@ -326,8 +395,8 @@
     <div class="sec-head"><h2>Wallpapers</h2></div>
     <p class="sub">Official HaulMP images, ready to save. Click one to download it.</p>
     <div class="wall">
-      <a href="hero-2.webp" download="haulmp-wallpaper-trucks.webp"><img src="hero-2.webp" alt="Line of customised Scania trucks in front of a blue depot" loading="lazy" style="aspect-ratio:1280/559"><span><b>Depot lineup</b>Customised Scania trucks · 1280 × 559</span></a>
-      <a href="hero-1.webp" download="haulmp-wallpaper-fleet.webp"><img src="hero-1.webp" alt="Fleet of customised trucks with light bars" loading="lazy"><span><b>Night fleet</b>Customised trucks · 768 × 389</span></a>
+      <a href="hero-2.webp" download="haulmp-wallpaper-trucks.webp"><img src="hero-2.webp" alt="Line of customised Scania trucks in front of a blue depot" loading="lazy" style="aspect-ratio:1280/558"><span><b>Depot lineup</b>Customised Scania trucks · 1280 × 558</span></a>
+      <a href="hero-1.webp" download="haulmp-wallpaper-fleet.webp"><img src="hero-1.webp" alt="Fleet of customised trucks with light bars" loading="lazy"><span><b>Night fleet</b>Customised trucks · 768 × 381</span></a>
       <a href="hero-3.webp" download="haulmp-wallpaper-road.webp"><img src="hero-3.webp" alt="Mercedes-Benz truck with a Krone trailer on the road" loading="lazy"><span><b>On the road</b>Mercedes-Benz with Krone trailer · 768 × 432</span></a>
     </div>
     <p class="note">Images belong to the HaulMP team. This is a fan site.</p>
@@ -387,6 +456,18 @@
       <p>Europe 1 holds 4,000 drivers, Traffic 1 holds 800, and the Events server holds 1,500.</p>
     </details>
     <details>
+      <summary>When is the busiest time of the week?</summary>
+      <p id="faq-busy">In Europe, evenings (about 18:00 to 21:00) are the busiest and early morning (about 03:00 to 06:00) is the quietest. The heat map in the Busy hours section shows every hour in your local time.</p>
+    </details>
+    <details>
+      <summary>How many companies and company drivers are on HaulMP?</summary>
+      <p id="faq-comm">Thousands of virtual trucking companies use HaulMP. The Company community section lists the totals and the top companies by distance driven.</p>
+    </details>
+    <details>
+      <summary>Does HaulMP work on Mac or Linux?</summary>
+      <p>No. The HaulMP client runs on Windows 10 and 11 only. You need your own copy of Euro Truck Simulator 2 on Steam.</p>
+    </details>
+    <details>
       <summary>Does HaulMP support coaches?</summary>
       <p>Yes. HaulMP supports the ETS2 Coaches DLC and its own Autocar app for passenger trips. Coach trips can call at Christmas Island.</p>
     </details>
@@ -403,7 +484,7 @@
   <footer>
     <p><strong>Community project.</strong> This is a fan-made HaulMP traffic guide and is not affiliated with or endorsed by HaulMP or SCS Software. Live data comes straight from HaulMP's public stats feed (stats.haulmp.com) and refreshes by itself every 15 seconds. See the official <a href="https://stats.haulmp.com/">HaulMP server stats</a>, the <a href="https://map.haulmp.com/">live map</a> and <a href="https://haulmp.com/">haulmp.com</a>.</p>
   </footer>
-  <p class="note" style="margin-top:10px">Site version 1.1 · 19 December 2026 · Music: “Jingle Bells” (traditional tune from 1857), played by the page itself.</p>
+  <p class="note" style="margin-top:10px">Site version 1.2 · 20 December 2026 · Music: “Jingle Bells” (traditional tune from 1857), played by the page itself.</p>
 </main>
 <!-- Hauly mascot assistant -->
 <button class="fab" id="hauly-fab" type="button" aria-label="Ask Hauly, the fan mascot assistant">
@@ -465,6 +546,21 @@ const FALLBACK = {
 };
 const FALLBACK_HOURLY = [1570,1817,1976,2108,2330,2541,2759,2791,2562,2028,1404,963,649,445,360,356,364,440,586,759,1042,1383,1602,1853,1967];
 
+// Chart setup: servers shown as lines and the three time ranges the feed offers.
+const SERIES = [
+  ["europe1", "#1689e8", "Europe 1"],
+  ["traffic", "#3fb950", "Traffic 1"],
+  ["events", "#f2c14e", "Events"]
+];
+const RANGE_INFO = {
+  "24h": { bucket: "10 minutes", sub: "Average drivers online per 10 minutes, by server. In Europe, evenings are the busiest time and nights are the quietest." },
+  "7d": { bucket: "hour", sub: "Average drivers online per hour, by server, over the last 7 days. The same daily rhythm repeats each day." },
+  "30d": { bucket: "4 hours", sub: "Average drivers online per 4 hours, by server, over the last 30 days. See the weekly rhythm and the busier days." }
+};
+let chartRange = "24h";
+let chartState = null;
+const histCache = {};
+
 const $ = id => document.getElementById(id);
 const fmt = n => (n == null || isNaN(n)) ? "–" : Math.round(n).toLocaleString("en-US");
 const fmt1 = n => (n == null || isNaN(n)) ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 });
@@ -501,12 +597,24 @@ function unwrap(res) {
   return (res && typeof res === "object" && "ok" in res && "data" in res) ? res.data : res;
 }
 
-async function loadAll() {
+// History changes slowly, so keep each range for a short time before asking again.
+async function loadHistory(range, force) {
+  const hit = histCache[range];
+  const ttl = range === "24h" ? 120000 : 600000;
+  if (!force && hit && Date.now() - hit.at < ttl) return hit.data;
+  try {
+    const h = await getJSON(DIRECT + "/api/history?range=" + range);
+    if (h && h.series && h.from != null) { histCache[range] = { at: Date.now(), data: h }; return h; }
+  } catch (e) { /* keep the old copy if there is one */ }
+  return hit ? hit.data : null;
+}
+
+async function loadAll(forceHist) {
   // 1) Backend (one call)
   if (API_BASE) {
     try {
       const j = unwrap(await getJSON(API_BASE + "/api/all"));
-      if (j && j.stats && j.deep) return { stats: j.stats, deep: j.deep, history: j.history || null, source: "backend" };
+      if (j && j.stats && j.deep) return { stats: j.stats, deep: j.deep, history: j.history || null, range: "24h", source: "backend" };
     } catch (e) { /* try direct next */ }
   }
   // 2) Direct public API (allows cross-origin reads)
@@ -514,20 +622,22 @@ async function loadAll() {
     const [stats, deep, history] = await Promise.all([
       getJSON(DIRECT + "/api/stats"),
       getJSON(DIRECT + "/api/deep"),
-      getJSON(DIRECT + "/api/history?range=24h").catch(() => null)
+      loadHistory(chartRange, forceHist)
     ]);
-    if (stats && deep) return { stats, deep, history, source: "direct" };
+    if (stats && deep) return { stats, deep, history, range: chartRange, source: "direct" };
   } catch (e) { /* fall through */ }
   // 3) Saved snapshot
-  return { stats: FALLBACK.stats, deep: FALLBACK.deep, history: FALLBACK.history, source: "snapshot" };
+  return { stats: FALLBACK.stats, deep: FALLBACK.deep, history: null, range: chartRange, source: "snapshot" };
 }
 
 function render(data) {
   const { stats, deep, source } = data;
+  const range = data.range || chartRange;
   lastData = data;
   live = source !== "snapshot";
   const now = deep && deep.now ? deep.now : {};
   const week = deep && deep.week ? deep.week : {};
+  const realms = stats.realms || [];
 
   // badges + stamp
   const badge = $("live-badge");
@@ -556,6 +666,11 @@ function render(data) {
   setNum("n-companies", fmt(now.companiesDriving));
   setNum("n-ping", now.ping != null ? fmt(now.ping) + " ms" : "–");
   setNum("n-members", fmt(stats.facts && stats.facts.members));
+  const capAll = realms.reduce((s, r) => s + (r.capacity || 0), 0);
+  const busiestRealm = realms.reduce((a, b) => ((b.players || 0) > ((a && a.players) || 0) ? b : a), null);
+  $("n-busiest").textContent = busiestRealm ? busiestRealm.name : "–";
+  setNum("n-load", capAll && total != null ? Math.round(total / capAll * 100) + "%" : "–");
+  setNum("n-record", fmt(stats.record && stats.record.players));
   if (stats.record && stats.record.players) {
     const d = new Date(stats.record.at);
     $("rec-text").textContent = fmt(stats.record.players) + " drivers (" + d.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }) + ")";
@@ -563,7 +678,6 @@ function render(data) {
 
   // servers
   const sc = $("server-cards");
-  const realms = stats.realms || [];
   const evCount = realms[0] && realms[0].events;
   sc.innerHTML = realms.map((r, i) => {
     const pct = r.capacity ? Math.round(r.players / r.capacity * 100) : 0;
@@ -576,8 +690,8 @@ function render(data) {
       '<p><b style="color:var(--text)">' + fmt(r.players) + '</b> of ' + fmt(r.capacity) + ' places used (' + pct + '%). ' + desc + '</p></div>';
   }).join("");
 
-  // chart
-  drawChart(data.history, stats);
+  // chart + weekly heat map
+  drawChart(data.history, range);
 
   // cities
   const cities = now.cities || [];
@@ -611,77 +725,302 @@ function render(data) {
   if (stats.record && stats.facts) {
     $("faq-players").textContent = "The live count is at the top of this page. HaulMP has had a record of " + fmt(stats.record.players) + " drivers online at once, and " + fmt(stats.facts.members) + " registered drivers.";
   }
+
+  drawBusyHours(deep && deep.heat);
+  drawCommunity(deep && deep.community);
+  $("hours-sub").textContent = (RANGE_INFO[range] || RANGE_INFO["24h"]).sub;
 }
 
-function drawChart(history, stats) {
-  const svg = $("chart");
-  const W = 860, H = 320, L = 50, R = 14, T = 16, B = 36;
-  const ns = "http://www.w3.org/2000/svg";
-  const parts = [];
-  const hasHist = history && history.series && typeof history.series === "object" && history.from != null;
+// Short 24-hour clock, for example 18:30.
+function fmtClock(d) {
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
 
-  let points = []; // {t, v, color, name}
+// Pick a round step for the y axis so 4 to 5 labels always fit.
+function niceStep(maxRaw) {
+  const raw = Math.max(1, maxRaw * 1.08 / 4);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / mag;
+  const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+  return Math.max(50, m * mag);
+}
+
+// The chart is drawn at the real width of its box, so text stays the same size on every screen.
+function drawChart(history, range) {
+  const svg = $("chart"), tip = $("chart-tip"), wrap = svg.parentElement;
+  range = RANGE_INFO[range] ? range : "24h";
+  const W = Math.max(260, Math.round(wrap.clientWidth || 760));
+  const narrow = W < 540;
+  const H = narrow ? 270 : 330;
+  const L = narrow ? 46 : 58, R = 14, T = 14, B = 34;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  if (tip) tip.hidden = true;
+
+  const hasHist = !!(history && history.series && typeof history.series === "object" && history.from != null);
+  const useFallback = !hasHist && range === "24h";
+  let points = [];
+  let bucketMs = 0, from = 0, buckets = 0;
+  let defs = SERIES;
   if (hasHist) {
-    const bucket = (history.bucketMinutes || 10) * 60000;
-    const from = history.from;
-    const defs = [
-      ["europe1", "#1689e8", "Europe 1"],
-      ["traffic", "#3fb950", "Traffic 1"],
-      ["events", "#f2c14e", "Events"]
-    ];
-    for (const [key, color, name] of defs) {
-      const s = history.series[key] || [];
-      for (const [i, v] of s) points.push({ t: from + i * bucket, v, color, name });
+    bucketMs = (history.bucketMinutes || 10) * 60000;
+    from = history.from;
+    buckets = history.buckets || 0;
+    for (const [key, color, name] of SERIES) {
+      for (const [i, v] of (history.series[key] || [])) {
+        if (v == null) continue;
+        points.push({ i, t: from + i * bucketMs, v, color, name });
+        if (i + 1 > buckets) buckets = i + 1;
+      }
     }
-  } else {
-    // saved snapshot: 25 hourly points, total only
-    const t0 = Date.now() - 24 * 3600000;
-    FALLBACK_HOURLY.forEach((v, i) => points.push({ t: t0 + i * 3600000, v, color: "#1689e8", name: "All servers" }));
+  } else if (useFallback) {
+    // Saved snapshot: 25 hourly points for all servers together.
+    bucketMs = 3600000; from = Date.now() - 24 * 3600000; buckets = FALLBACK_HOURLY.length;
+    defs = [["europe1", "#1689e8", "All servers"]];
+    FALLBACK_HOURLY.forEach((v, i) => points.push({ i, t: from + i * bucketMs, v, color: "#1689e8", name: "All servers" }));
   }
-  if (!points.length) { svg.innerHTML = '<text x="50%" y="50%" fill="#abb6c2" text-anchor="middle" font-size="14">No chart data</text>'; return; }
+  if (!points.length) {
+    chartState = null;
+    svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" fill="#c3ced9" text-anchor="middle" font-size="14">' + (hasHist || useFallback ? "No chart data for this range." : "Live chart data could not be loaded. Try again in a moment.") + '</text>';
+    setChartStats(null, null, range, false);
+    return;
+  }
 
-  const tMin = Math.min(...points.map(p => p.t)), tMax = Math.max(...points.map(p => p.t));
-  const vMaxRaw = Math.max(...points.map(p => p.v));
-  const step = vMaxRaw > 4000 ? 1000 : 500;
-  const vMax = Math.ceil(vMaxRaw * 1.12 / step) * step;
+  const tMin = hasHist ? from : Math.min(...points.map(p => p.t));
+  const tMax = hasHist ? from + Math.max(1, buckets - 1) * bucketMs : Math.max(...points.map(p => p.t));
+  const vMaxRaw = Math.max(...points.map(p => p.v), 1);
+  const step = niceStep(vMaxRaw);
+  const vMax = Math.ceil(vMaxRaw * 1.08 / step) * step;
   const X = t => L + (W - L - R) * (t - tMin) / Math.max(1, tMax - tMin);
   const Y = v => T + (H - T - B) * (1 - v / vMax);
+  const parts = [];
+  const yFs = narrow ? 12 : 13, xFs = narrow ? 12 : 13;
 
-  // grid + y labels
-  for (let v = 0; v <= vMax; v += step) {
-    parts.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="#303942" stroke-width="1"/>');
-    parts.push('<text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" fill="#abb6c2" font-size="11" text-anchor="end">' + v.toLocaleString("en-US") + '</text>');
+  // Horizontal grid + y labels.
+  for (let v = 0; v <= vMax + 1e-6; v += step) {
+    const y = Y(v).toFixed(1);
+    parts.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#34404c" stroke-width="1"/>');
+    parts.push('<text x="' + (L - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" fill="#c9d3dd" font-size="' + yFs + '" text-anchor="end">' + v.toLocaleString("en-US") + '</text>');
   }
-  // x labels: every 4 hours
-  const spanH = (tMax - tMin) / 3600000;
-  const every = spanH > 12 ? 4 : 2;
-  const start = new Date(tMin);
-  start.setMinutes(0, 0, 0);
-  start.setHours(start.getHours() + 1);
-  for (let t = start.getTime(); t <= tMax; t += every * 3600000) {
-    const lab = new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    parts.push('<line x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#303942" stroke-width="1" stroke-dasharray="2 4" opacity=".6"/>');
-    parts.push('<text x="' + X(t).toFixed(1) + '" y="' + (H - B + 18) + '" fill="#abb6c2" font-size="11" text-anchor="middle">' + lab + '</text>');
+
+  // Vertical grid + x labels in the visitor's local time.
+  const ticks = [];
+  if (range === "24h") {
+    const stepH = narrow ? 6 : 4;
+    const d = new Date(tMin); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + 1);
+    while (d.getHours() % stepH !== 0) d.setHours(d.getHours() + 1);
+    for (let g = 0; g < 48 && d.getTime() <= tMax - 180000; g++) {
+      ticks.push({ t: d.getTime(), label: fmtClock(d) });
+      d.setHours(d.getHours() + stepH);
+    }
+  } else {
+    const stepD = range === "7d" ? (narrow ? 2 : 1) : 5;
+    const d = new Date(tMin); d.setHours(0, 0, 0, 0); if (d.getTime() < tMin) d.setDate(d.getDate() + 1);
+    for (let g = 0; g < 60 && d.getTime() <= tMax; g++) {
+      const label = range === "7d"
+        ? d.toLocaleDateString([], { weekday: "short", day: "numeric" })
+        : d.toLocaleDateString([], { day: "numeric", month: "short" });
+      ticks.push({ t: d.getTime(), label });
+      d.setDate(d.getDate() + stepD);
+    }
   }
-  // group by series
+  ticks.forEach(tk => {
+    const x = X(tk.t);
+    const anchor = x > W - R - 24 ? "end" : "middle";
+    parts.push('<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#34404c" stroke-width="1" stroke-dasharray="2 4" opacity=".75"/>');
+    parts.push('<text x="' + x.toFixed(1) + '" y="' + (H - B + 22) + '" fill="#c9d3dd" font-size="' + xFs + '" text-anchor="' + anchor + '">' + tk.label + '</text>');
+  });
+
+  // Lines and area fill.
   const groups = {};
   for (const p of points) { (groups[p.name] = groups[p.name] || { color: p.color, pts: [] }).pts.push(p); }
+  const maps = {};
+  const nameToKey = {};
+  defs.forEach(([k, c, n]) => { nameToKey[n] = k; maps[k] = new Map(); });
+  for (const p of points) { const k = nameToKey[p.name]; if (k) maps[k].set(p.i, p.v); }
   for (const name in groups) {
     const g = groups[name];
     g.pts.sort((a, b) => a.t - b.t);
     const d = g.pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
-    if (name === "Europe 1" || Object.keys(groups).length === 1) {
+    if (defs.length === 1 || name === "Europe 1") {
       const area = d + " L" + X(g.pts[g.pts.length - 1].t).toFixed(1) + " " + Y(0).toFixed(1) + " L" + X(g.pts[0].t).toFixed(1) + " " + Y(0).toFixed(1) + " Z";
       parts.push('<path d="' + area + '" fill="' + g.color + '" fill-opacity=".10"/>');
     }
-    parts.push('<path d="' + d + '" fill="none" stroke="' + g.color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>');
+    parts.push('<path d="' + d + '" fill="none" stroke="' + g.color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>');
   }
+
+  // Hover guide, dots and the touch area (added last so it sits on top).
+  parts.push('<line id="c-guide" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="#edf1f5" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>');
+  defs.forEach(([k, c]) => parts.push('<circle id="c-dot-' + k + '" r="4.5" fill="' + c + '" stroke="#101418" stroke-width="2" opacity="0"/>'));
+  parts.push('<rect id="c-hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/>');
   svg.innerHTML = parts.join("");
-  $("chart-note").textContent = "Times are in your local time zone. " + (hasHist ? "Peak in the last 24 hours: " + fmt(history.peak && history.peak.players) + " players; average " + fmt(history.average) + "." : "Saved snapshot (hourly totals).") + " The count includes parked drivers.";
+
+  chartState = { W, H, L, R, T, B, tMin, tMax, bucketMs, from, buckets, maps, defs, multi: defs.length > 1, vMax, range, svg, tip, wrap };
+  const rInfo = RANGE_INFO[range];
+  const span = range === "24h" ? "the last 24 hours" : range === "7d" ? "the last 7 days" : "the last 30 days";
+  svg.setAttribute("aria-label", "Line chart: average HaulMP drivers online per " + rInfo.bucket + " over " + span + ", by server. Peak " + fmt(history && history.peak && history.peak.players) + ", average " + fmt(history && history.average) + ".");
+  setChartStats(history, points, range, useFallback);
 }
 
-async function refresh() {
-  try { render(await loadAll()); } catch (e) { /* keep the last good numbers on screen */ }
+function setChartStats(history, points, range, isSnapshot) {
+  let peak = null, at = null, avg = null;
+  if (history && history.peak && history.peak.players != null) {
+    peak = history.peak.players; at = history.peak.at;
+    avg = history.average != null ? history.average : null;
+  } else if (points && points.length) {
+    let sum = 0;
+    for (const p of points) { sum += p.v; if (peak == null || p.v > peak) { peak = p.v; at = p.t; } }
+    avg = sum / points.length;
+  }
+  $("cs-peak").textContent = peak != null ? fmt(peak) : "–";
+  $("cs-avg").textContent = avg != null ? fmt(avg) : "–";
+  let when = "–";
+  if (at != null) {
+    const d = new Date(at);
+    if (range === "24h") when = fmtClock(d);
+    else if (range === "7d") when = d.toLocaleDateString([], { weekday: "short" }) + " " + fmtClock(d);
+    else when = d.toLocaleDateString([], { day: "numeric", month: "short" });
+  }
+  $("cs-when").textContent = when;
+  const note = $("chart-note");
+  if (note) note.textContent = "Times are in your local time zone. Hover or tap the graph to see exact numbers. " + (isSnapshot ? "Showing the saved snapshot from 19 December 2026. " : "") + "The count includes parked drivers.";
+}
+
+// Show the time and the per-server counts under the pointer (mouse or finger).
+function chartShow(e) {
+  const st = chartState;
+  if (!st || !st.tip) return;
+  const r = st.svg.getBoundingClientRect(), wrapR = st.wrap.getBoundingClientRect();
+  if (!r.width) return;
+  const cx = e.clientX - wrapR.left;
+  const sx = (e.clientX - r.left) * (st.W / r.width);
+  const x = Math.min(Math.max(sx, st.L), st.W - st.R);
+  const t = st.tMin + (x - st.L) / Math.max(1, st.W - st.L - st.R) * (st.tMax - st.tMin);
+  let i = Math.round((t - st.from) / st.bucketMs);
+  i = Math.max(0, Math.min(Math.max(0, st.buckets - 1), i));
+  const rows = [];
+  let total = 0;
+  for (const [key, color, name] of st.defs) {
+    const v = st.maps[key] && st.maps[key].get(i);
+    if (v == null) continue;
+    rows.push([color, name, v]);
+    total += v;
+  }
+  if (!rows.length) { chartHide(); return; }
+  const d = new Date(st.from + i * st.bucketMs);
+  const day = d.toLocaleDateString([], st.range === "30d" ? { day: "numeric", month: "short" } : { weekday: "short", day: "numeric", month: "short" });
+  const time = fmtClock(d);
+  let html = '<div class="tip-head">' + esc(day + " · " + time) + '</div>';
+  for (const [c, n, v] of rows) html += '<div class="tip-row"><i style="background:' + c + '"></i><span>' + esc(n) + '</span><b>' + fmt(v) + '</b></div>';
+  if (st.multi && rows.length > 1) html += '<div class="tip-row tip-total"><i></i><span>All servers</span><b>' + fmt(total) + '</b></div>';
+  st.tip.innerHTML = html;
+  st.tip.hidden = false;
+
+  const px = st.L + (st.W - st.L - st.R) * ((st.from + i * st.bucketMs) - st.tMin) / Math.max(1, st.tMax - st.tMin);
+  const guide = st.svg.querySelector("#c-guide");
+  if (guide) { guide.setAttribute("x1", px.toFixed(1)); guide.setAttribute("x2", px.toFixed(1)); guide.setAttribute("opacity", ".7"); }
+  for (const [key] of st.defs) {
+    const dot = st.svg.querySelector("#c-dot-" + key);
+    if (!dot) continue;
+    const v = st.maps[key] && st.maps[key].get(i);
+    if (v == null) { dot.setAttribute("opacity", "0"); continue; }
+    dot.setAttribute("cx", px.toFixed(1));
+    dot.setAttribute("cy", (st.T + (st.H - st.T - st.B) * (1 - v / st.vMax)).toFixed(1));
+    dot.setAttribute("opacity", "1");
+  }
+  const tw = st.tip.offsetWidth, th = st.tip.offsetHeight;
+  const left = Math.max(4, Math.min(wrapR.width - tw - 4, cx - tw / 2));
+  let top = (e.clientY - wrapR.top) - th - 14;
+  if (top < 2) top = (e.clientY - wrapR.top) + 16;
+  st.tip.style.left = left + "px";
+  st.tip.style.top = Math.max(2, top) + "px";
+}
+
+function chartHide() {
+  const st = chartState;
+  if (!st) return;
+  if (st.tip) st.tip.hidden = true;
+  const guide = st.svg.querySelector("#c-guide");
+  if (guide) guide.setAttribute("opacity", "0");
+  for (const [key] of st.defs) {
+    const dot = st.svg.querySelector("#c-dot-" + key);
+    if (dot) dot.setAttribute("opacity", "0");
+  }
+}
+
+// Weekly heat map: average drivers online for each weekday and hour (local time).
+function drawBusyHours(heat) {
+  const box = $("heat"), note = $("busy-note"), sub = $("busy-sub"), faq = $("faq-busy");
+  if (!box) return;
+  const entries = heat ? Object.values(heat).filter(a => Array.isArray(a) && a[0] != null && a[1] != null) : [];
+  if (!entries.length) {
+    box.innerHTML = "";
+    sub.textContent = "Average drivers online by weekday and hour, in your local time zone.";
+    note.textContent = "The weekly heat map needs the live feed. Try again when live data is back.";
+    return;
+  }
+  const sum = Array.from({ length: 7 }, () => Array(24).fill(0));
+  const cnt = Array.from({ length: 7 }, () => Array(24).fill(0));
+  for (const [ts, v] of entries) {
+    const d = new Date(ts), w = d.getDay(), h = d.getHours();
+    sum[w][h] += v; cnt[w][h]++;
+  }
+  let max = 0, min = Infinity, best = null, quiet = null;
+  const avg = sum.map((row, w) => row.map((s, h) => {
+    if (!cnt[w][h]) return null;
+    const v = s / cnt[w][h];
+    if (v > max) { max = v; best = [w, h]; }
+    if (v < min) { min = v; quiet = [w, h]; }
+    return v;
+  }));
+  const dayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dayFull = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const hh = h => String(h).padStart(2, "0") + ":00";
+  const html = ['<div class="hl"></div>'];
+  for (let h = 0; h < 24; h++) html.push('<div class="hr">' + (h % 3 === 0 ? String(h).padStart(2, "0") : "") + '</div>');
+  for (const w of order) {
+    html.push('<div class="hl">' + dayShort[w] + '</div>');
+    for (let h = 0; h < 24; h++) {
+      const v = avg[w][h];
+      if (v == null) { html.push('<div class="hc" title="No data"></div>'); continue; }
+      const a = 0.07 + 0.87 * Math.pow(v / Math.max(1, max), 0.85);
+      html.push('<div class="hc" style="background:rgba(22,137,232,' + a.toFixed(3) + ')" title="' + dayFull[w] + ' ' + hh(h) + ' · about ' + fmt(v) + ' drivers online"></div>');
+    }
+  }
+  box.innerHTML = html.join("");
+  sub.textContent = "Average drivers online by weekday and hour, in your local time zone. Brighter blue means more drivers. Swipe sideways on a small screen.";
+  note.textContent = "Busiest time of the week: " + dayFull[best[0]] + " at " + hh(best[1]) + ", about " + fmt(max) + " drivers online. Quietest: " + dayFull[quiet[0]] + " at " + hh(quiet[1]) + ", about " + fmt(min) + " drivers. Based on " + fmt(entries.length) + " hours of recorded data (the last 4 weeks).";
+  if (faq) faq.textContent = "In your local time zone, over the last 4 weeks, " + dayFull[best[0]] + " around " + hh(best[1]) + " had the most drivers (about " + fmt(max) + " on average). " + dayFull[quiet[0]] + " around " + hh(quiet[1]) + " was the quietest (about " + fmt(min) + "). The heat map in the Busy hours section shows every hour.";
+}
+
+// Company community totals and the top companies by distance over the last 30 days.
+function drawCommunity(comm) {
+  const tot = $("comm-totals"), body = $("comm-top"), faq = $("faq-comm");
+  if (!tot || !body) return;
+  if (!comm || !comm.totals) {
+    tot.innerHTML = "";
+    body.innerHTML = '<tr><td colspan="5" class="skeleton">The community numbers need the live feed. Try again when live data is back.</td></tr>';
+    return;
+  }
+  const t = comm.totals;
+  tot.innerHTML =
+    '<div class="card"><div class="num">' + fmt(t.drivers) + '</div><div class="lbl">company drivers</div></div>' +
+    '<div class="card"><div class="num">' + fmt(t.companies) + '</div><div class="lbl">virtual trucking companies</div></div>' +
+    '<div class="card"><div class="num blue">' + fmt1(t.km30 / 1e6) + ' million</div><div class="lbl">km driven by companies in 30 days</div></div>';
+  const top = (comm.top || []).slice(0, 10);
+  body.innerHTML = top.map((c, i) =>
+    '<tr><td>' + (i + 1) + '</td><td><div class="comm-co">' +
+    (c.logo ? '<img src="' + esc(c.logo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '') +
+    '<span>' + esc(c.name) + (c.tag ? ' <small>[' + esc(c.tag) + ']</small>' : '') + '</span></div></td>' +
+    '<td class="num">' + fmt(c.drivers) + '</td><td class="num">' + fmt(c.deliveries30) + '</td><td class="num">' + fmt(c.km30) + ' km</td></tr>'
+  ).join("") || '<tr><td colspan="5" class="skeleton">No company data.</td></tr>';
+  if (faq) faq.textContent = "HaulMP lists " + fmt(t.companies) + " virtual trucking companies with " + fmt(t.drivers) + " drivers. In the last 30 days they drove " + fmt(t.km30) + " km together.";
+}
+
+async function refresh(forceHist) {
+  try { render(await loadAll(forceHist)); } catch (e) { /* keep the last good numbers on screen */ }
   updateStamp();
 }
 
@@ -703,6 +1042,32 @@ refresh();
 setInterval(refresh, REFRESH_MS);
 setInterval(updateStamp, 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+
+// Time range tabs for the chart.
+document.querySelectorAll("#range-tabs button").forEach(b => b.addEventListener("click", () => {
+  const r = b.dataset.range;
+  if (!RANGE_INFO[r] || r === chartRange) return;
+  chartRange = r;
+  document.querySelectorAll("#range-tabs button").forEach(x => {
+    const on = x.dataset.range === r;
+    x.classList.toggle("on", on);
+    x.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("hours-sub").textContent = RANGE_INFO[r].sub;
+  refresh();
+}));
+
+// Chart tooltip on mouse and touch, and a redraw when the window changes width.
+const chartSvg = $("chart");
+chartSvg.addEventListener("pointermove", chartShow);
+chartSvg.addEventListener("pointerdown", chartShow);
+chartSvg.addEventListener("pointerleave", chartHide);
+chartSvg.addEventListener("pointercancel", chartHide);
+let chartResizeT = null;
+window.addEventListener("resize", () => {
+  clearTimeout(chartResizeT);
+  chartResizeT = setTimeout(() => { if (lastData) drawChart(lastData.history, lastData.range || chartRange); }, 150);
+});
 
 // ---------------------------------------------------------------------------
 // Hauly – fan mascot assistant (free AI, no sign-in)
